@@ -15,8 +15,8 @@ Steps:
                   plugin.json, top README, bucket READMEs and slash list
   2. bump       - update version in .claude-plugin/plugin.json and marketplace.json
   3. changelog  - prepend a section to CHANGELOG.md from commits since last tag
-  4. build      - run tools/build_plugins.py, abort on failure
-  5. commit+tag - chore(release): vX.Y.Z, annotated tag vX.Y.Z
+  4. build      - generate Claude packages and the committed Codex distribution
+  5. commit+tag - commit manifests, Codex package and changelog; create tag
 """
 
 from __future__ import annotations
@@ -33,6 +33,8 @@ ROOT = Path(__file__).parent.parent
 PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
 MARKETPLACE_JSON = ROOT / ".claude-plugin" / "marketplace.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
+CODEX_MARKETPLACE_JSON = ROOT / ".agents" / "plugins" / "marketplace.json"
+CODEX_PLUGIN_DIR = ROOT / "plugins" / "forgeflow"
 
 
 def run(cmd: list[str], check: bool = True) -> str:
@@ -186,7 +188,17 @@ def main() -> None:
     if build.returncode != 0:
         sys.exit("error: build failed — version files changed but not committed")
 
-    run(["git", "add", str(PLUGIN_JSON), str(MARKETPLACE_JSON), str(CHANGELOG)])
+    run(
+        [
+            "git",
+            "add",
+            str(PLUGIN_JSON),
+            str(MARKETPLACE_JSON),
+            str(CODEX_MARKETPLACE_JSON),
+            str(CODEX_PLUGIN_DIR),
+            str(CHANGELOG),
+        ]
+    )
     run(["git", "commit", "-m", f"chore(release): v{version}"])
     run(["git", "tag", "-a", f"v{version}", "-m", f"ForgeFlow v{version}"])
     print(f"released v{version} (commit + tag created)")

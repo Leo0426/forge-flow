@@ -108,14 +108,39 @@ python3 tools/build_plugins.py
 claude --plugin-dir ./build/plugins/claude-code/forgeflow
 ```
 
-### Codex
+### Codex（推荐：GitHub 在线安装）
+
+无需克隆仓库或运行构建脚本，直接将 GitHub 仓库添加为 Codex marketplace：
+
+```bash
+codex plugin marketplace add Leo0426/forge-flow
+codex plugin add forgeflow@forgeflow
+```
+
+安装后启动一个新的 Codex 任务，使插件中的 skills 生效。可用以下命令确认安装状态：
+
+```bash
+codex plugin list
+```
+
+如果需要固定到特定版本，可以在首次添加 marketplace 时指定 Git tag：
+
+```bash
+codex plugin marketplace add Leo0426/forge-flow --ref vX.Y.Z
+codex plugin add forgeflow@forgeflow
+```
+
+### Codex（本地开发）
+
+修改 skill 后使用独立的 `forgeflow-local` marketplace 验证，避免覆盖在线安装源：
 
 ```bash
 python3 tools/build_plugins.py
 codex plugin marketplace add ./build/plugins/codex
+codex plugin add forgeflow@forgeflow-local
 ```
 
-安装后在对话中直接使用斜杠命令：
+安装后在新任务中直接使用斜杠命令：
 
 ```
 /forgeflow:setup-forgeflow      → 初始化仓库运行时上下文（首次使用先运行这个）
@@ -157,9 +182,18 @@ codex plugin marketplace add ./build/plugins/codex
 
 marketplace 安装跟随本仓库 GitHub 默认分支；每个发布版本都有对应的 `vX.Y.Z` tag 和 [CHANGELOG.md](CHANGELOG.md) 条目，更新前可先查看变更。
 
-### 本地开发 / Codex
+### Codex（在线安装）
 
-重新运行 `python3 tools/build_plugins.py` 刷新构建产物；`--plugin-dir` 每次启动读取最新构建，Codex 本地 marketplace 指向 `build/` 目录，重建后重新安装即可获得新版本。
+```bash
+codex plugin marketplace upgrade forgeflow
+codex plugin add forgeflow@forgeflow
+```
+
+更新后启动一个新的 Codex 任务。使用 `--ref vX.Y.Z` 固定版本的 marketplace 不会自动切换到新 tag；如需升级固定版本，应移除后使用新的 `--ref` 重新添加。
+
+### 本地开发
+
+重新运行 `python3 tools/build_plugins.py` 刷新构建产物。Claude Code 的 `--plugin-dir` 每次启动读取最新构建；Codex 重新执行 `codex plugin add forgeflow@forgeflow-local`，然后启动一个新任务。
 
 ## 发布（维护者）
 
@@ -181,6 +215,8 @@ skills/         可复用 skill，按 bucket 分类
   operations/
   product/
   misc/
+.agents/plugins/marketplace.json  Codex 在线 marketplace 清单
+plugins/forgeflow/                Codex 可安装发行包（由构建脚本生成）
 meta/           设计文档
   PHILOSOPHY.md   核心思路
   METHODOLOGY.md  架构设计方法论

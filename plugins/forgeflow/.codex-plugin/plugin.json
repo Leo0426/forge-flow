@@ -1,0 +1,35 @@
+{
+  "name": "forgeflow",
+  "version": "0.2.1",
+  "description": "面向个人开发者的 AI 协作软件工程能力框架。",
+  "author": {
+    "name": "leo"
+  },
+  "homepage": "https://github.com/Leo0426/forge-flow",
+  "repository": "https://github.com/Leo0426/forge-flow",
+  "license": "MIT",
+  "keywords": [
+    "software-engineering",
+    "agent-workflow",
+    "tdd",
+    "architecture",
+    "code-review"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "ForgeFlow",
+    "shortDescription": "面向个人开发者的 AI 协作软件工程能力框架。",
+    "longDescription": "覆盖问题发现、决策、实现、评审、发布和运维的 AI 协作软件工程工作流。",
+    "developerName": "leo",
+    "category": "Engineering",
+    "capabilities": [
+      "Interactive"
+    ],
+    "websiteURL": "https://github.com/Leo0426/forge-flow",
+    "defaultPrompt": [
+      "判断当前任务最适合使用哪个 ForgeFlow skill。",
+      "使用 ForgeFlow 将这个需求拆成可验证的工程任务。",
+      "使用 ForgeFlow 审查当前代码变更。"
+    ]
+  }
+}

@@ -4,7 +4,9 @@ Build Claude Code and Codex plugin packages from .claude-plugin/plugin.json.
 
 Output:
   build/plugins/claude-code/forgeflow/   - load with: claude --plugin-dir
-  build/plugins/codex/                   - load with: codex plugin marketplace add
+  plugins/forgeflow/                     - published Codex plugin package
+  .agents/plugins/marketplace.json       - Git/repo Codex marketplace
+  build/plugins/codex/                   - local Codex development marketplace
     .agents/plugins/marketplace.json
     plugins/forgeflow/
       .codex-plugin/plugin.json
@@ -12,6 +14,7 @@ Output:
 """
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -19,6 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
 BUILD_DIR = ROOT / "build" / "plugins"
+CODEX_PLUGIN_DIR = ROOT / "plugins" / "forgeflow"
+CODEX_MARKETPLACE_JSON = ROOT / ".agents" / "plugins" / "marketplace.json"
 
 
 def load_plugin_config() -> dict:
@@ -63,19 +68,35 @@ def build_claude_code(config: dict, skill_dirs: list[Path]) -> Path:
     return out
 
 
-def build_codex(config: dict, skill_dirs: list[Path]) -> tuple[Path, Path]:
-    """Returns (marketplace_root, plugin_dir)."""
-    marketplace_root = BUILD_DIR / "codex"
-    plugin_dir = marketplace_root / "plugins" / "forgeflow"
-
-    if marketplace_root.exists():
-        shutil.rmtree(marketplace_root)
+def build_codex_plugin(config: dict, skill_dirs: list[Path], plugin_dir: Path) -> None:
+    """Build a self-contained Codex plugin with one skill per direct child."""
+    if plugin_dir.exists():
+        shutil.rmtree(plugin_dir)
     plugin_dir.mkdir(parents=True)
 
+    skill_names = [skill_dir.name for skill_dir in skill_dirs]
+    duplicates = sorted({name for name in skill_names if skill_names.count(name) > 1})
+    if duplicates:
+        sys.exit(f"error: duplicate skill names cannot be flattened: {', '.join(duplicates)}")
+
     for skill_dir in skill_dirs:
-        rel = skill_dir.relative_to(ROOT / "skills")
-        dest = plugin_dir / "skills" / rel
+        dest = plugin_dir / "skills" / skill_dir.name
         shutil.copytree(skill_dir, dest)
+        skill_md = dest / "SKILL.md"
+        body = skill_md.read_text()
+        body = re.sub(
+            r"^disable-model-invocation:\s*true\s*\n",
+            "",
+            body,
+            flags=re.MULTILINE,
+        )
+        skill_md.write_text(body)
+        for markdown_file in dest.rglob("*.md"):
+            markdown = markdown_file.read_text()
+            markdown = "\n".join(
+                line.rstrip() for line in markdown.splitlines()
+            ).rstrip() + "\n"
+            markdown_file.write_text(markdown)
 
     # Plugin manifest: .codex-plugin/plugin.json
     plugin_manifest = {
@@ -83,40 +104,78 @@ def build_codex(config: dict, skill_dirs: list[Path]) -> tuple[Path, Path]:
         "version": config["version"],
         "description": config["description"],
         "author": config.get("author", {}),
+        "homepage": "https://github.com/Leo0426/forge-flow",
+        "repository": "https://github.com/Leo0426/forge-flow",
         "license": config.get("license", "MIT"),
+        "keywords": [
+            "software-engineering",
+            "agent-workflow",
+            "tdd",
+            "architecture",
+            "code-review",
+        ],
         "skills": "./skills/",
         "interface": {
             "displayName": "ForgeFlow",
             "shortDescription": config["description"],
+            "longDescription": (
+                "覆盖问题发现、决策、实现、评审、发布和运维的 AI 协作软件工程工作流。"
+            ),
             "developerName": config.get("author", {}).get("name", ""),
             "category": "Engineering",
             "capabilities": ["Interactive"],
-            "defaultPrompt": [f"Help me use {config['name']}."],
+            "websiteURL": "https://github.com/Leo0426/forge-flow",
+            "defaultPrompt": [
+                "判断当前任务最适合使用哪个 ForgeFlow skill。",
+                "使用 ForgeFlow 将这个需求拆成可验证的工程任务。",
+                "使用 ForgeFlow 审查当前代码变更。",
+            ],
         },
     }
     codex_plugin_dir = plugin_dir / ".codex-plugin"
     codex_plugin_dir.mkdir()
     with open(codex_plugin_dir / "plugin.json", "w") as f:
         json.dump(plugin_manifest, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
-    # Marketplace manifest: .agents/plugins/marketplace.json
+
+def write_codex_marketplace(path: Path, name: str, display_name: str) -> None:
     marketplace_manifest = {
-        "name": f"{config['name']}-plugins",
+        "name": name,
+        "interface": {"displayName": display_name},
         "plugins": [
             {
-                "name": config["name"],
+                "name": "forgeflow",
                 "source": {"source": "local", "path": "./plugins/forgeflow"},
                 "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
                 "category": "Engineering",
             }
         ],
     }
-    agents_dir = marketplace_root / ".agents" / "plugins"
-    agents_dir.mkdir(parents=True)
-    with open(agents_dir / "marketplace.json", "w") as f:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as f:
         json.dump(marketplace_manifest, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
-    return marketplace_root, plugin_dir
+
+def build_codex(config: dict, skill_dirs: list[Path]) -> tuple[Path, Path]:
+    """Build the committed online package and an isolated local marketplace."""
+    build_codex_plugin(config, skill_dirs, CODEX_PLUGIN_DIR)
+    write_codex_marketplace(CODEX_MARKETPLACE_JSON, "forgeflow", "ForgeFlow")
+
+    marketplace_root = BUILD_DIR / "codex"
+    local_plugin_dir = marketplace_root / "plugins" / "forgeflow"
+    if marketplace_root.exists():
+        shutil.rmtree(marketplace_root)
+    local_plugin_dir.parent.mkdir(parents=True)
+    shutil.copytree(CODEX_PLUGIN_DIR, local_plugin_dir)
+    write_codex_marketplace(
+        marketplace_root / ".agents" / "plugins" / "marketplace.json",
+        "forgeflow-local",
+        "ForgeFlow Local",
+    )
+
+    return marketplace_root, CODEX_PLUGIN_DIR
 
 
 def main():
@@ -132,13 +191,15 @@ def main():
 
     print(f"built {len(skill_dirs)} skills")
     print(f"  claude-code : {cc_out.relative_to(ROOT)}")
-    print(f"  codex       : {codex_plugin.relative_to(ROOT)}")
+    print(f"  codex online: {codex_plugin.relative_to(ROOT)}")
+    print(f"  codex local : {codex_marketplace.relative_to(ROOT)}")
     print()
     print("load claude-code plugin:")
     print(f"  claude --plugin-dir ./{cc_out.relative_to(ROOT)}")
     print()
-    print("load codex plugin:")
+    print("load codex plugin locally:")
     print(f"  codex plugin marketplace add ./{codex_marketplace.relative_to(ROOT)}")
+    print("  codex plugin add forgeflow@forgeflow-local")
 
 
 if __name__ == "__main__":
