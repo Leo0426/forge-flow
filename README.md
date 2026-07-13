@@ -15,6 +15,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | Skill | 说明 |
 | --- | --- |
 | [`decision/decision-forge`](skills/decision/decision-forge/SKILL.md) | 推进复杂设计与工程决策收敛，把模糊想法变成可执行、可追溯的工程决策 |
+| [`decision/domain-modeling`](skills/decision/domain-modeling/SKILL.md) | 构建并锐化项目领域模型，维护 CONTEXT.md 术语表并克制地记录 ADR |
 
 ### engineering
 
@@ -25,6 +26,8 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | [`engineering/code-review`](skills/engineering/code-review/SKILL.md) | 对当前 diff 做正确性、简化/复用和方法论对齐三类审查 |
 | [`engineering/zoom-out`](skills/engineering/zoom-out/SKILL.md) | 上升一层抽象，给出当前代码区域的系统地图：相关模块、调用者、依赖方向 |
 | [`engineering/git-commit`](skills/engineering/git-commit/SKILL.md) | 从当前变更中提炼最小一致性提交，生成高质量 git commit |
+| [`engineering/research`](skills/engineering/research/SKILL.md) | 委派后台 agent 针对一手来源调研问题，结论沉淀为带引用的 markdown |
+| [`engineering/prototype`](skills/engineering/prototype/SKILL.md) | 构建一次性原型回答设计问题：逻辑用终端状态机，UI 用多变体切换 |
 
 ### governance
 
@@ -33,6 +36,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | [`governance/issue-breakdown`](skills/governance/issue-breakdown/SKILL.md) | 用垂直切片把 PRD 或计划拆成可独立验证的工程任务 |
 | [`governance/diagnose-lite`](skills/governance/diagnose-lite/SKILL.md) | 轻量诊断：最小复现、假设、验证、修复、再验证 |
 | [`governance/repo-health`](skills/governance/repo-health/SKILL.md) | 检查仓库健康度：ownership、依赖、安全、架构漂移、测试质量 |
+| [`governance/triage`](skills/governance/triage/SKILL.md) | 通过分诊角色状态机推进 issue 和外部 PR：分类、验证、撰写 agent brief |
 
 ### operations
 
@@ -56,6 +60,8 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | [`misc/setup-forgeflow`](skills/misc/setup-forgeflow/SKILL.md) | 在新仓库中初始化 ForgeFlow agent runtime 上下文（首次使用前运行） |
 | [`misc/personal-skill-builder`](skills/misc/personal-skill-builder/SKILL.md) | 创建、优化和评审结构化 agent skills |
 | [`misc/terse-communication`](skills/misc/terse-communication/SKILL.md) | 中英双语极简沟通模式，压缩冗余，保留技术准确性 |
+| [`misc/handoff`](skills/misc/handoff/SKILL.md) | 把当前对话压缩成交接文档，供下一个 agent 会话接手 |
+| [`misc/resolving-merge-conflicts`](skills/misc/resolving-merge-conflicts/SKILL.md) | 基于一手来源解决进行中的 git merge/rebase 冲突 |
 
 ## 工程生命周期
 
@@ -64,7 +70,11 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | 问题验证 | `product/discovery` |
 | 需求整理 | `product/to-prd` |
 | 决策收敛 | `decision/decision-forge` |
+| 领域建模 | `decision/domain-modeling` |
+| 技术调研 | `engineering/research` |
+| 原型验证 | `engineering/prototype` |
 | 任务拆解 | `governance/issue-breakdown` |
+| Issue 分诊 | `governance/triage` |
 | 编码实现 | `engineering/coding-with-tdd` |
 | 架构改进 | `engineering/architecture` |
 | 问题诊断 | `governance/diagnose-lite` |
@@ -92,14 +102,18 @@ claude --plugin-dir ./build/plugins/claude-code/forgeflow
 ```
 /forgeflow:setup-forgeflow      → 初始化仓库运行时上下文（首次使用先运行这个）
 /forgeflow:decision-forge       → 决策收敛
+/forgeflow:domain-modeling      → 领域建模
 /forgeflow:coding-with-tdd      → TDD 红绿重构
 /forgeflow:architecture         → 架构改进
 /forgeflow:code-review          → diff 审查
 /forgeflow:zoom-out             → 系统地图
 /forgeflow:git-commit           → 语义化 commit
+/forgeflow:research             → 一手来源调研
+/forgeflow:prototype            → 一次性原型
 /forgeflow:issue-breakdown      → 任务拆解
 /forgeflow:diagnose-lite        → 问题诊断
 /forgeflow:repo-health          → 仓库健康检查
+/forgeflow:triage               → issue/PR 分诊
 /forgeflow:release              → 发布管理
 /forgeflow:operate              → 运维管理
 /forgeflow:discovery            → 问题验证
@@ -107,6 +121,8 @@ claude --plugin-dir ./build/plugins/claude-code/forgeflow
 /forgeflow:feedback-to-roadmap  → 反馈转 roadmap
 /forgeflow:terse-communication  → 极简沟通模式
 /forgeflow:personal-skill-builder → 创建新 skill
+/forgeflow:handoff              → 会话交接文档
+/forgeflow:resolving-merge-conflicts → 解决 merge/rebase 冲突
 ```
 
 ### 作为 Codex 插件

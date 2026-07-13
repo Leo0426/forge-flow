@@ -8,14 +8,18 @@
   "license": "MIT",
   "skills": [
     "./skills/decision/decision-forge",
+    "./skills/decision/domain-modeling",
     "./skills/engineering/zoom-out",
     "./skills/engineering/code-review",
     "./skills/engineering/coding-with-tdd",
     "./skills/engineering/architecture",
     "./skills/engineering/git-commit",
+    "./skills/engineering/research",
+    "./skills/engineering/prototype",
     "./skills/governance/issue-breakdown",
     "./skills/governance/diagnose-lite",
     "./skills/governance/repo-health",
+    "./skills/governance/triage",
     "./skills/operations/release",
     "./skills/operations/operate",
     "./skills/product/discovery",
@@ -23,6 +27,8 @@
     "./skills/product/feedback-to-roadmap",
     "./skills/misc/terse-communication",
     "./skills/misc/personal-skill-builder",
-    "./skills/misc/setup-forgeflow"
+    "./skills/misc/setup-forgeflow",
+    "./skills/misc/handoff",
+    "./skills/misc/resolving-merge-conflicts"
   ]
 }
