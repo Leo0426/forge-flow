@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.1 — 2026-07-13
+
+- fix(skills): sync setup-forgeflow templates and PHILOSOPHY with current skill set
+
 ## v0.2.0 — 2026-07-13
 
 - feat(tools): add release pipeline and install/update docs
