@@ -4,7 +4,7 @@
     "name": "Leo",
     "email": "junlei0426@gmail.com"
   },
-  "description": "ForgeFlow: lightweight engineering capability framework for personal developers",
+  "description": "面向个人开发者的 AI 协作软件工程能力框架。",
   "version": "0.2.1",
   "plugins": [
     {
