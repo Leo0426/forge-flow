@@ -37,6 +37,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | [`governance/diagnose-lite`](skills/governance/diagnose-lite/SKILL.md) | 轻量诊断：最小复现、假设、验证、修复、再验证 |
 | [`governance/repo-health`](skills/governance/repo-health/SKILL.md) | 检查仓库健康度：ownership、依赖、安全、架构漂移、测试质量 |
 | [`governance/triage`](skills/governance/triage/SKILL.md) | 通过分诊角色状态机推进 issue 和外部 PR：分类、验证、撰写 agent brief |
+| [`governance/wayfinder`](skills/governance/wayfinder/SKILL.md) | 把超出单 session 的大块工作规划成调查型 tickets 地图，逐个解决直到路线清晰 |
 
 ### operations
 
@@ -62,6 +63,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | [`misc/terse-communication`](skills/misc/terse-communication/SKILL.md) | 中英双语极简沟通模式，压缩冗余，保留技术准确性 |
 | [`misc/handoff`](skills/misc/handoff/SKILL.md) | 把当前对话压缩成交接文档，供下一个 agent 会话接手 |
 | [`misc/resolving-merge-conflicts`](skills/misc/resolving-merge-conflicts/SKILL.md) | 基于一手来源解决进行中的 git merge/rebase 冲突 |
+| [`misc/ask-forgeflow`](skills/misc/ask-forgeflow/SKILL.md) | 询问当前情境该用哪个 skill 或流程，ForgeFlow 全部 skills 之上的路由器 |
 
 ## 工程生命周期
 
@@ -75,6 +77,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | 原型验证 | `engineering/prototype` |
 | 任务拆解 | `governance/issue-breakdown` |
 | Issue 分诊 | `governance/triage` |
+| 大型工作探路 | `governance/wayfinder` |
 | 编码实现 | `engineering/coding-with-tdd` |
 | 架构改进 | `engineering/architecture` |
 | 问题诊断 | `governance/diagnose-lite` |
@@ -114,6 +117,7 @@ claude --plugin-dir ./build/plugins/claude-code/forgeflow
 /forgeflow:diagnose-lite        → 问题诊断
 /forgeflow:repo-health          → 仓库健康检查
 /forgeflow:triage               → issue/PR 分诊
+/forgeflow:wayfinder            → 大型工作探路
 /forgeflow:release              → 发布管理
 /forgeflow:operate              → 运维管理
 /forgeflow:discovery            → 问题验证
@@ -123,6 +127,8 @@ claude --plugin-dir ./build/plugins/claude-code/forgeflow
 /forgeflow:personal-skill-builder → 创建新 skill
 /forgeflow:handoff              → 会话交接文档
 /forgeflow:resolving-merge-conflicts → 解决 merge/rebase 冲突
+/forgeflow:ask-forgeflow        → skill 路由器
+
 ```
 
 ### 作为 Codex 插件

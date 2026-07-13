@@ -20,6 +20,7 @@
     "./skills/governance/diagnose-lite",
     "./skills/governance/repo-health",
     "./skills/governance/triage",
+    "./skills/governance/wayfinder",
     "./skills/operations/release",
     "./skills/operations/operate",
     "./skills/product/discovery",
@@ -29,6 +30,7 @@
     "./skills/misc/personal-skill-builder",
     "./skills/misc/setup-forgeflow",
     "./skills/misc/handoff",
-    "./skills/misc/resolving-merge-conflicts"
+    "./skills/misc/resolving-merge-conflicts",
+    "./skills/misc/ask-forgeflow"
   ]
 }

@@ -8,3 +8,4 @@
 - [`repo-health/`](repo-health/SKILL.md)：从维护者视角检查仓库健康度，包括 ownership、依赖、安全、文档新鲜度、架构漂移和质量门禁。
 - [`issue-breakdown/`](issue-breakdown/SKILL.md)：使用 tracer bullet 垂直切片，把 PRD、计划或设计拆成可独立验证的工程任务。
 - [`triage/`](triage/SKILL.md)：通过分诊角色状态机推进 issue 和外部 PR 的处理——分类、验证、追问收敛，并撰写 agent 可执行的 brief。
+- [`wayfinder/`](wayfinder/SKILL.md)：把超出单个 agent session 的大块工作规划成 issue tracker 上的调查型 tickets 地图，逐个解决直到通往目的地的路线清晰。

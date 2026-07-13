@@ -9,3 +9,4 @@
 - [`setup-forgeflow/`](setup-forgeflow/SKILL.md)：在新仓库中搭建 ForgeFlow agent runtime 上下文，包括 issue tracker、triage labels 和领域文档布局。
 - [`handoff/`](handoff/SKILL.md)：把当前对话压缩成交接文档，供下一个 agent 会话接手继续工作。
 - [`resolving-merge-conflicts/`](resolving-merge-conflicts/SKILL.md)：基于一手来源理解双方意图，解决进行中的 git merge/rebase 冲突。
+- [`ask-forgeflow/`](ask-forgeflow/SKILL.md)：询问当前情境该用哪个 skill 或流程——ForgeFlow 全部 skills 之上的路由器，按主流程、汇入口和独立能力组织。
