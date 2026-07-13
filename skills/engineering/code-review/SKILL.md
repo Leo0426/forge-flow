@@ -2,14 +2,14 @@
 name: code-review
 description: >
   对当前 diff 做 correctness、简化/复用和方法论对齐三类审查。
-  关注正确性 bug 和值得改的结构问题；不替代 improve-architecture 的全局架构分析。
+  关注正确性 bug 和值得改的结构问题；不替代 architecture 的全局架构分析。
 ---
 
 # Code Review
 
 审查 diff，而不是评价代码风格。目标是找到：正确性 bug、值得简化的结构、与 CONTEXT / ADR / 方法论的偏离。
 
-和 `improve-architecture` 的边界：它做全局架构分析；这个 skill 做 per-change 审查，范围是当前 diff。
+和 `architecture` 的边界：它做全局架构分析；这个 skill 做 per-change 审查，范围是当前 diff。
 
 ## 审查前准备
 
@@ -84,7 +84,7 @@ CONTEXT 同步：
 ## 禁止行为
 
 - 报告风格偏好（命名、格式、注释多少）。
-- 把架构全局问题塞进这里——转给 `improve-architecture`。
+- 把架构全局问题塞进这里——转给 `architecture`。
 - 无 diff 就开始审查。
 - 把 suggestion 升级为 blocking。
 - 忽略 CONTEXT / ADR 直接给建议。

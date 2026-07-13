@@ -1,6 +1,6 @@
 ---
 name: setup-forgeflow
-description: 在 CLAUDE.md 和 `docs/agents/` 中搭建 `## Agent skills` 区块，让 ForgeFlow skills 知道此仓库的 issue tracker、triage label 词汇和领域文档布局。在首次使用 `governance/issue-breakdown`、`product/to-prd`、`governance/diagnose-lite`、`engineering/tdd` 或 `engineering/improve-architecture` 前运行；如果这些 skills 看起来缺少运行时上下文，也运行它。
+description: 在 CLAUDE.md 和 `docs/agents/` 中搭建 `## Agent skills` 区块，让 ForgeFlow skills 知道此仓库的 issue tracker、triage label 词汇和领域文档布局。在首次使用 `governance/issue-breakdown`、`product/to-prd`、`governance/diagnose-lite`、`engineering/coding-with-tdd` 或 `engineering/architecture` 前运行；如果这些 skills 看起来缺少运行时上下文，也运行它。
 disable-model-invocation: true
 ---
 
@@ -40,7 +40,7 @@ disable-model-invocation: true
 
 **B 部分 — Triage Labels**
 
-> `governance/issue-breakdown` 和 `agents/triage.md` 通过状态流转处理 issues。它们需要应用与你实际配置相符的 label 字符串。如果你的仓库已使用不同 label 名称（如 `bug:triage` 而非 `needs-triage`），在这里映射，避免创建重复标签。
+> `governance/issue-breakdown` 和 `governance/triage` 通过状态流转处理 issues。它们需要应用与你实际配置相符的 label 字符串。如果你的仓库已使用不同 label 名称（如 `bug:triage` 而非 `needs-triage`），在这里映射，避免创建重复标签。
 
 六个规范 roles：
 - `needs-triage` — 维护者需要评估
@@ -54,7 +54,7 @@ disable-model-invocation: true
 
 **C 部分 — Domain docs**
 
-> `engineering/improve-architecture`、`governance/diagnose-lite` 和 `engineering/tdd` 会读取 `CONTEXT.md` 学习项目领域语言，读取 `docs/adr/` 了解过往架构决策。它们需要知道是单一上下文还是多上下文，才能看对位置。
+> `engineering/architecture`、`governance/diagnose-lite` 和 `engineering/coding-with-tdd` 会读取 `CONTEXT.md` 学习项目领域语言，读取 `docs/adr/` 了解过往架构决策。它们需要知道是单一上下文还是多上下文，才能看对位置。
 
 确认布局：
 - **单一上下文** — 仓库根目录有一个 `CONTEXT.md` + `docs/adr/`，大多数仓库是这样

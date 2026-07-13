@@ -9,7 +9,7 @@ description: >
 
 把"想法 / prompt / 工作流"转化为可复用的 ForgeFlow skill（工程产物）。
 
-输出的 skill 必须和仓库中已有 skill 保持结构一致——新 skill 应该长得像 `tdd`、`diagnose-lite` 或 `decision-forge`，而不是通用 AI 工具的 prompt 模板。
+输出的 skill 必须和仓库中已有 skill 保持结构一致——新 skill 应该长得像 `coding-with-tdd`、`diagnose-lite` 或 `decision-forge`，而不是通用 AI 工具的 prompt 模板。
 
 ## 核心原则
 
@@ -130,7 +130,7 @@ skill-name/
 ## 禁止行为
 
 - 用"快速开始"替代"核心原则"——ForgeFlow skill 不用这个章节。
-- 设置行数上限。长度由内容决定；`tdd` 150 行，`diagnose-lite` 140 行，都是合理的。
+- 设置行数上限。长度由内容决定；`coding-with-tdd` 150 行，`diagnose-lite` 140 行，都是合理的。
 - 工作流步骤用"动作/输入/输出"三列表格——ForgeFlow 用叙述风格。
 - description 用单行字符串而不是 YAML `>` 多行。
 - 输出解释性文本和 skill 内容混在一起。
