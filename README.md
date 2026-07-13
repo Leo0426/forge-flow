@@ -86,21 +86,36 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | 反馈迭代 | `product/feedback-to-roadmap` |
 | 仓库治理 | `governance/repo-health` |
 
-## 用法
+## 安装
 
-### 作为 Claude Code 插件
+### Claude Code（推荐：marketplace 持久安装）
 
-```bash
-# 构建插件包
-python3 tools/build_plugins.py
+本仓库根目录即插件本体，无需构建。在 Claude Code 对话中执行：
+
+```
+/plugin marketplace add Leo0426/forge-flow
+/plugin install forgeflow@forgeflow
 ```
 
+安装后跨会话持久生效。
+
+### Claude Code（本地开发：临时加载）
+
+修改 skill 后本地验证用，只在当前会话生效：
+
 ```bash
-# 加载到 Claude Code
+python3 tools/build_plugins.py
 claude --plugin-dir ./build/plugins/claude-code/forgeflow
 ```
 
-加载后在对话中直接使用斜杠命令：
+### Codex
+
+```bash
+python3 tools/build_plugins.py
+codex plugin marketplace add ./build/plugins/codex
+```
+
+安装后在对话中直接使用斜杠命令：
 
 ```
 /forgeflow:setup-forgeflow      → 初始化仓库运行时上下文（首次使用先运行这个）
@@ -131,11 +146,30 @@ claude --plugin-dir ./build/plugins/claude-code/forgeflow
 
 ```
 
-### 作为 Codex 插件
+## 更新
+
+### Claude Code（marketplace 安装）
+
+```
+/plugin marketplace update forgeflow
+/plugin update forgeflow@forgeflow
+```
+
+marketplace 安装跟随本仓库 GitHub 默认分支；每个发布版本都有对应的 `vX.Y.Z` tag 和 [CHANGELOG.md](CHANGELOG.md) 条目，更新前可先查看变更。
+
+### 本地开发 / Codex
+
+重新运行 `python3 tools/build_plugins.py` 刷新构建产物；`--plugin-dir` 每次启动读取最新构建，Codex 本地 marketplace 指向 `build/` 目录，重建后重新安装即可获得新版本。
+
+## 发布（维护者）
 
 ```bash
-codex plugin marketplace add ./build/plugins/codex
+python3 tools/release.py patch --dry-run   # 预检 + 预览将写入 CHANGELOG 的提交
+python3 tools/release.py patch             # 校验 → bump 版本 → CHANGELOG → 构建 → commit + tag
+python3 tools/release.py minor --push      # 发布并推送 commit 与 tag 到 origin
 ```
+
+发布脚本的 preflight 会校验工作区干净，以及每个 skill 在 `plugin.json`、顶层 README、bucket README 和斜杠命令列表中的注册一致性（对应[添加 Skill 检查清单](CLAUDE.md)）；版本号在 `plugin.json` 与 `marketplace.json` 中同步更新。
 
 ## 项目结构
 
@@ -151,7 +185,8 @@ meta/           设计文档
   PHILOSOPHY.md   核心思路
   METHODOLOGY.md  架构设计方法论
 CONTEXT.md      领域术语表
-tools/          插件打包脚本
+CHANGELOG.md    版本变更记录
+tools/          插件打包与发布脚本
 ```
 
 ## 鸣谢
