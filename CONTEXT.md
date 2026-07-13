@@ -9,7 +9,7 @@
 _避免使用_：prompt、command、script、template
 
 **Bucket**
-`forge/skills/` 下按领域分组相关 Skill 的目录（如 `engineering/`、`product/`、`governance/`）。每个 Bucket 有自己的 `README.md`，列出其中所有 Skill。
+`skills/` 下按领域分组相关 Skill 的目录（如 `engineering/`、`product/`、`governance/`）。每个 Bucket 有自己的 `README.md`，列出其中所有 Skill。
 _避免使用_：category、folder、namespace、module
 
 **Frontmatter**
@@ -25,11 +25,11 @@ _避免使用_：package、bundle、extension
 _避免使用_：backlog manager、issue host
 
 **Triage role**
-在分诊（triage）过程中应用于 Issue 的规范状态机标签（如 `needs-triage`、`ready-for-agent`、`ready-for-human`）。每个 role 通过 `meta/agents/triage.md` 映射到 Issue tracker 中的具体标签字符串。
+在分诊（triage）过程中应用于 Issue 的规范状态机标签（如 `needs-triage`、`ready-for-agent`、`ready-for-human`）。每个 role 通过 `setup-forgeflow` 生成的 `docs/agents/triage-labels.md` 映射到 Issue tracker 中的具体标签字符串。
 _避免使用_：status、tag、label（仅在指代 tracker 中的具体标签时使用 label，不用于指代 role）
 
 **Agent Runtime**
-`meta/agents/` 中的一套协议，规定 Agent 在特定仓库中执行 ForgeFlow Skill 时如何读取领域上下文、路由任务。
+CLAUDE.md 的 `## Agent skills` 区块与 `docs/agents/` 中的一套协议（由 `setup-forgeflow` 搭建），规定 Agent 在特定仓库中执行 ForgeFlow Skill 时如何读取领域上下文、路由任务。
 _避免使用_：agent config、agent framework、agent setup
 
 ## 关系
@@ -48,4 +48,4 @@ _避免使用_：agent config、agent framework、agent setup
 
 **"spec"** 曾指 `specs/` 目录下的 prompt、模板和 schema。_已解决_：已移除；所有能力内容都存放在 Skill 中。
 
-**"runtime"** 曾同时用于 Python `RuntimePlan` 执行对象和 Agent 上下文协议。_已解决_：Python 执行层已移除；"runtime" 现在仅指 **Agent Runtime**（即 `meta/agents/` 中的协议）。
+**"runtime"** 曾同时用于 Python `RuntimePlan` 执行对象和 Agent 上下文协议。_已解决_：Python 执行层已移除；"runtime" 现在仅指 **Agent Runtime**（即 CLAUDE.md 的 `## Agent skills` 区块与 `docs/agents/` 中的协议）。

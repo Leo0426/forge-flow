@@ -1,6 +1,6 @@
 ## 项目概述
 
-ForgeFlow 是面向个人开发者的轻量工程能力框架。核心概念见 `meta/CONTEXT.md`。
+ForgeFlow 是面向个人开发者的轻量工程能力框架。核心概念见 `CONTEXT.md`。
 
 Skills 是唯一的资产类型，存放于 `skills/<bucket>/<name>/SKILL.md`，通过插件分发给 Claude Code / Codex。
 
@@ -8,8 +8,8 @@ Skills 是唯一的资产类型，存放于 `skills/<bucket>/<name>/SKILL.md`，
 
 ```
 skills/     可复用 skill，按 bucket 分类
+CONTEXT.md  领域语言与概念模型
 meta/       项目文档
-  CONTEXT.md     领域语言与概念模型
   PHILOSOPHY.md  设计思路
   METHODOLOGY.md 方法论
   docs/          图片与参考资料
