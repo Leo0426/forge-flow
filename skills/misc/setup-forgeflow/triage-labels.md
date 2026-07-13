@@ -1,6 +1,15 @@
 # Triage Labels
 
-ForgeFlow skills 用六个规范 triage roles 表达状态。此文件将这些 roles 映射到本仓库 issue tracker 实际使用的 label 字符串。
+ForgeFlow skills 用两个类别 roles 加六个状态 roles 表达分诊结果。此文件将这些 roles 映射到本仓库 issue tracker 实际使用的 label 字符串。每个已分诊的 issue 恰好携带一个类别角色和一个状态角色。
+
+## 类别角色
+
+| ForgeFlow 规范 role | 本仓库 label  | 含义             |
+| ------------------- | ------------- | ---------------- |
+| `bug`               | `bug`         | 某处坏了         |
+| `enhancement`       | `enhancement` | 新功能或改进     |
+
+## 状态角色
 
 | ForgeFlow 规范 role | 本仓库 label      | 含义                                         |
 | ------------------- | ----------------- | -------------------------------------------- |

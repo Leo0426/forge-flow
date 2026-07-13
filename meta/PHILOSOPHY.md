@@ -19,11 +19,11 @@
 | Skill | 作用 | 背后方法论 |
 | --- | --- | --- |
 | `/decision-forge` | 让 Agent 反复追问需求，避免一上来就写代码 | 需求澄清 |
-| `/grill-with-docs` | 追问需求，同时沉淀领域语言和 ADR | DDD + 架构决策记录 |
-| `/tdd` | 要求 Agent 按 red-green-refactor 写代码 | 测试驱动开发 |
-| `/diagnose` | 用"复现 → 最小化 → 假设 → 插桩 → 修复 → 回归测试"调试 | 系统化 Debug |
+| `/domain-modeling` | 锐化领域术语，同时沉淀领域语言和 ADR | DDD + 架构决策记录 |
+| `/coding-with-tdd` | 要求 Agent 按 red-green-refactor 写代码 | 测试驱动开发 |
+| `/diagnose-lite` | 用"复现 → 最小化 → 假设 → 插桩 → 修复 → 回归测试"调试 | 系统化 Debug |
 | `/issue-breakdown` | 把计划拆成可独立执行的 issue | 垂直切片 |
-| `/architecture-audit` | 定期让 Agent 从系统角度找架构恶化点 | 架构治理 |
+| `/architecture` | 定期让 Agent 从系统角度找架构恶化点 | 架构治理 |
 | `/zoom-out` | 让 Agent 不只看局部代码，而是解释系统上下文 | 上下文补全 |
 
 ## 核心洞察
