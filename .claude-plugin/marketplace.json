@@ -5,7 +5,7 @@
     "email": "junlei0426@gmail.com"
   },
   "description": "ForgeFlow: lightweight engineering capability framework for personal developers",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "plugins": [
     {
       "name": "forgeflow",
@@ -22,7 +22,12 @@
       "homepage": "https://github.com/Leo0426/forge-flow",
       "repository": "https://github.com/Leo0426/forge-flow",
       "license": "MIT",
-      "keywords": ["engineering", "skills", "framework", "ai-collaboration"],
+      "keywords": [
+        "engineering",
+        "skills",
+        "framework",
+        "ai-collaboration"
+      ],
       "category": "productivity"
     }
   ]
