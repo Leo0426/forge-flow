@@ -60,10 +60,10 @@ Feedback To Roadmap 负责把发布后的事实转成下一轮工程输入。
 
 ### 4. 交接到任务
 
-- 可直接实现 -> `governance/issue-breakdown`。
-- 需要重新验证 -> `product/discovery`。
-- 需要架构决策 -> `decision/decision-forge`。
-- 需要重构判断 -> `engineering/architecture`。
+- 可直接实现 -> `forgeflow:issue-breakdown`。
+- 需要重新验证 -> `forgeflow:discovery`。
+- 需要架构决策 -> `forgeflow:decision-forge`。
+- 需要重构判断 -> `forgeflow:architecture`。
 
 ## 输出格式
 
@@ -95,4 +95,3 @@ Not doing:
 - 不区分 bug、增强和新方向。
 - 没有证据就提高优先级。
 - 忽略已确认的范围外决策。
-

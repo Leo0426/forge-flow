@@ -1,0 +1,3 @@
+interface:
+  display_name: "Issue Breakdown"
+  short_description: "把 PRD 或计划拆成可独立实现、验证和交付的垂直工程切片。"

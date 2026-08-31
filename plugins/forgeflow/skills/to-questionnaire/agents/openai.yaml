@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Questionnaire"
+  short_description: "生成面向单一知情人的异步问卷，以补齐决策所缺事实与判断依据。"
+policy:
+  allow_implicit_invocation: false

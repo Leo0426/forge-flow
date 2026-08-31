@@ -26,7 +26,7 @@ description: >
 在此基础上补充仓库事实：
 
 - README、CONTEXT、ADR 和相关代码。
-- 现有模块、接口、测试和 flow。
+- 现有 Module、Interface、测试和执行路径。
 
 不要为了填模板采访用户。只有缺失信息会改变范围、接口或验收标准时，才提出一个关键问题，并给出推荐默认值。
 
@@ -43,7 +43,7 @@ description: >
 - 哪些能力在本轮范围内，哪些留到以后。
 - 有哪些技术、时间、兼容性或组织约束。
 
-如果出现高影响 trade-off，交给 `decision-forge` 收敛。
+如果出现高影响 trade-off，交给 `forgeflow:decision-forge` 收敛。
 
 ### 3. 梳理实现视角
 

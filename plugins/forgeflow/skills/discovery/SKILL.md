@@ -85,7 +85,7 @@ Next step:
 
 Discovery Brief 保存到 `docs/generated/discovery.md`。
 
-- `go` → `product/to-prd` 会读取该文件，将已确认事实直接带入 PRD，不重新收集。
+- `go` → `forgeflow:to-prd` 会读取该文件，将已确认事实直接带入 PRD，不重新收集。
 - `learn-more` → 补充验证后更新 `docs/generated/discovery.md`，再进入 PRD。
 - `no-go` → 记录原因到文件，不进入开发。
 

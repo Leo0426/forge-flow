@@ -26,7 +26,7 @@ Wayfinder 默认是**规划**：每张 ticket 解决一个决策，当路线清�
 
 地图是**索引**，不是仓库。它列出已做的决策并指向持有细节的 tickets；一个决策只存在于一个地方——它的 ticket——所以地图从不复述决策，只给出要点并链接。
 
-**地图、子 tickets、blocking 关系和 frontier 查询的物理形态取决于具体 tracker。** Issue tracker 配置应该已经提供给你——如果没有，先运行 `misc/setup-forgeflow`。查阅 tracker 文档的 "Wayfinding operations" 章节，了解*本*仓库如何表达这些操作。如果没有配置任何 tracker，默认使用本地 markdown tracker。
+**地图、子 tickets、blocking 关系和 frontier 查询的物理形态取决于具体 tracker。** Issue tracker 配置应该已经提供给你——如果没有，先运行 `forgeflow:setup-forgeflow`。查阅 tracker 文档的 "Wayfinding operations" 章节，了解*本*仓库如何表达这些操作。如果没有配置任何 tracker，默认使用本地 markdown tracker。
 
 ### 地图正文
 
@@ -79,9 +79,9 @@ Blocking 使用 tracker 的**原生**依赖关系——这很关键，因为它�
 
 每张 ticket 要么是 **HITL**——human in the loop，与一个能为自己发言的人*共同*完成；要么是 **AFK**，由 agent 独立驱动。HITL ticket 只能通过那场实时交流来解决；agent 绝不代替人类的那一方（一个自问自答的追问 agent 就违反了这条）。
 
-- **Research**（AFK）：阅读文档、第三方 API 或知识库等本地资源。产出一份 markdown 摘要作为链接资产。当需要当前工作目录之外的知识时使用（可调用 `engineering/research`）。
-- **Prototype**（HITL）：通过制作一个便宜、粗糙、具体的可反应物来提高讨论保真度——大纲、初稿、stub，或通过 `engineering/prototype` 产出的 UI/逻辑代码。原型作为资产链接。当"它该长什么样"或"它该怎么表现"是核心问题时使用。
-- **Grilling**（HITL）：通过 `decision/decision-forge` 和 `decision/domain-modeling` 进行对话，一次一个问题。默认类型。
+- **Research**（AFK）：阅读文档、第三方 API 或知识库等本地资源。产出一份 markdown 摘要作为链接资产。当需要当前工作目录之外的知识时使用（可调用 `forgeflow:research`）。
+- **Prototype**（HITL）：通过制作一个便宜、粗糙、具体的可反应物来提高讨论保真度——大纲、初稿、stub，或通过 `forgeflow:prototype` 产出的 UI/逻辑代码。原型作为资产链接。当"它该长什么样"或"它该怎么表现"是核心问题时使用。
+- **Grilling**（HITL）：通过 `forgeflow:decision-forge` 和 `forgeflow:domain-modeling` 进行对话，一次一个问题。默认类型。
 - **Task**（HITL 或 AFK）：在能做出*决策*之前必须完成的手工工作——没什么可决定、可原型、可调研的，但讨论被它卡住。注册服务以便评估其 API、开通访问权限、搬运数据以便看清其形状。这是唯一*做事*而非*决策*的类型——它的存在理由是解锁一个决策，不是交付目的地。能独立完成的 agent 独立完成（AFK）；否则给人类一份精确的 checklist（HITL）。工作完成即解决；答案记录做了什么以及后续 tickets 依赖的事实（凭证位置、新 URL、行数等）。
 
 ## 战争迷雾
@@ -113,7 +113,7 @@ Blocking 使用 tracker 的**原生**依赖关系——这很关键，因为它�
 
 用户带着一个松散的想法调用。
 
-1. **命名目的地。** 用 `decision/decision-forge` 和 `decision/domain-modeling` 开一场追问，钉住这张地图在寻路通往什么——spec、决策还是变更。目的地固定范围，所以最先敲定。
+1. **命名目的地。** 用 `forgeflow:decision-forge` 和 `forgeflow:domain-modeling` 开一场追问，钉住这张地图在寻路通往什么——spec、决策还是变更。目的地固定范围，所以最先敲定。
 2. **描绘 frontier。** 再追问一轮，这次**广度优先**：在整个空间上扇形展开而不是在某条线上深挖，把开放的决策和现在就能迈出的第一步暴露出来。**如果这一步没有暴露任何迷雾**——通往目的地的路已经清晰，整段旅程小到一个 session 装得下——那就不需要地图。停下来，问用户想怎么继续。
 3. **创建地图**（标签 `wayfinder:map`）：填好 Destination 和 Notes，Decisions so far 留空，迷雾勾勒进 **Not yet specified**。
 4. **创建现在就能明确表述的 tickets**，作为地图的子 issue——然后在**第二遍**里补 blocking 边（issue 要先有 id 才能互相引用）。接线把它们分成 frontier 和被阻塞两类；所有还无法明确表述的留在迷雾里——即 **Not yet specified** 章节。
@@ -125,7 +125,7 @@ Blocking 使用 tracker 的**原生**依赖关系——这很关键，因为它�
 
 1. 加载**地图**——低分辨率视图，不是每张 ticket 的正文。
 2. 选择 ticket。用户点名了就用它；否则按顺序取 frontier 上的第一张。**认领它**：做任何工作之前先指派给自己。
-3. 解决它——**按需放大**：随时获取任何相关或已关闭 ticket 的完整正文；调用 `## Notes` 中点名的 skills。拿不准时，用 `decision/decision-forge` 和 `decision/domain-modeling`。
+3. 解决它——**按需放大**：随时获取任何相关或已关闭 ticket 的完整正文；调用 `## Notes` 中点名的 skills。拿不准时，用 `forgeflow:decision-forge` 和 `forgeflow:domain-modeling`。
 4. 记录解决结果：把答案以**解决评论**发布，**关闭** issue，并在地图的 Decisions so far **追加一条上下文指针**。
 5. 添加新浮现的 tickets（先建后接线）；把这个答案使之可明确表述的迷雾毕业成新 tickets，同时把已毕业的部分从 **Not yet specified** 清掉，让它只以新 ticket 的形式存在。如果答案揭示某张 ticket——这张或别的——位于目的地之外，**把它划出范围**而不是在路线上解决它。如果这个决策使地图的其他部分失效，更新或删除那些 tickets。
 

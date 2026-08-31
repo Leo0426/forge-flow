@@ -1,0 +1,3 @@
+interface:
+  display_name: "Code Review"
+  short_description: "分别审查变更的 Standards 与 Spec。"

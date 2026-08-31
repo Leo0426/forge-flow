@@ -25,7 +25,7 @@ description: >
 
 - 现有 Module 和 Interface。
 - 测试方式和可验证入口。
-- 相关 flow、模板和 ADR。
+- 相关执行路径、模板和 ADR。
 - 哪些切片可以真正独立交付。
 
 ### 2. 切出 tracer bullets

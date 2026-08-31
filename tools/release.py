@@ -11,8 +11,8 @@ Usage:
   python3 tools/release.py patch --push     # also push commit and tag to origin
 
 Steps:
-  1. preflight  - clean working tree; skill registrations consistent across
-                  plugin.json, top README, bucket READMEs and slash list
+  1. preflight  - clean working tree; skill registrations and cross-harness
+                  invocation metadata are consistent
   2. bump       - update version in .claude-plugin/plugin.json and marketplace.json
   3. changelog  - prepend a section to CHANGELOG.md from commits since last tag
   4. build      - generate Claude packages and the committed Codex distribution
@@ -28,6 +28,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+from plugin_content import codex_markdown
 
 ROOT = Path(__file__).parent.parent
 PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
@@ -64,15 +66,72 @@ def skill_dirs_on_disk() -> set[str]:
     return found
 
 
+def markdown_frontmatter(text: str) -> str:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return ""
+    for index, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            return "\n".join(lines[1:index])
+    return ""
+
+
+def nested_yaml_raw_value(text: str, section: str, key: str) -> str | None:
+    """Read one raw scalar from the repository's small indentation-based YAML."""
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if line.strip() != f"{section}:" or line != line.lstrip():
+            continue
+
+        block: list[tuple[int, str]] = []
+        for nested in lines[index + 1 :]:
+            if nested and nested == nested.lstrip():
+                break
+            if not nested.strip() or nested.lstrip().startswith("#"):
+                continue
+            indent = len(nested) - len(nested.lstrip(" "))
+            block.append((indent, nested.lstrip(" ")))
+
+        if not block:
+            return None
+        direct_indent = min(indent for indent, _ in block)
+        for indent, nested in block:
+            if indent != direct_indent:
+                continue
+            match = re.match(rf"^{re.escape(key)}:\s*(.*?)\s*$", nested)
+            if match:
+                return match.group(1).split(" #", 1)[0].strip() or None
+        return None
+    return None
+
+
+def nested_yaml_value(text: str, section: str, key: str) -> str | None:
+    raw = nested_yaml_raw_value(text, section, key)
+    return raw.strip("'\"") if raw else None
+
+
 def check_registrations(errors: list[str]) -> None:
     disk = skill_dirs_on_disk()
 
+    names = [rel.split("/")[1] for rel in disk]
+    duplicates = sorted({name for name in names if names.count(name) > 1})
+    if duplicates:
+        errors.append(
+            "duplicate skill names cannot be flattened for Codex: "
+            + ", ".join(duplicates)
+        )
+
     config = json.loads(PLUGIN_JSON.read_text())
-    plug = {p.removeprefix("./skills/") for p in config["skills"]}
+    configured = config["skills"]
+    if len(configured) != len(set(configured)):
+        errors.append("plugin.json contains duplicate skill paths")
+    plug = {p.removeprefix("./skills/") for p in configured}
 
     readme = (ROOT / "README.md").read_text()
     top = set(re.findall(r"\[`([a-z-]+/[a-z-]+)`\]\(skills/", readme))
-    slash = set(re.findall(r"/forgeflow:([a-z-]+)", readme))
+    explicit_invocations = set(
+        re.findall(r"(?:/|\$)forgeflow:([a-z-]+)", readme)
+    )
 
     buckets = set()
     for bucket_readme in (ROOT / "skills").glob("*/README.md"):
@@ -91,17 +150,202 @@ def check_registrations(errors: list[str]) -> None:
             errors.append(f"{stale} in {label} but not on disk")
 
     for name in sorted(d.split("/")[1] for d in disk):
-        if name not in slash:
-            errors.append(f"{name} missing from README slash-command list")
+        if name not in explicit_invocations:
+            errors.append(f"{name} missing from README explicit invocation list")
+    for stale in sorted(explicit_invocations - set(names)):
+        errors.append(f"{stale} in README explicit invocation list but not on disk")
 
     # every SKILL.md frontmatter name must match its directory
     for rel in sorted(disk):
-        text = (ROOT / "skills" / rel / "SKILL.md").read_text()
-        m = re.search(r"^name:\s*(\S+)", text, re.MULTILINE)
+        skill_dir = ROOT / "skills" / rel
+        skill_text = (skill_dir / "SKILL.md").read_text()
+        frontmatter = markdown_frontmatter(skill_text)
+        m = re.search(r"^name:\s*(\S+)", frontmatter, re.MULTILINE)
         if not m:
             errors.append(f"{rel}/SKILL.md has no frontmatter name")
         elif m.group(1) != rel.split("/")[1]:
             errors.append(f"{rel}/SKILL.md frontmatter name '{m.group(1)}' != directory name")
+
+        description = re.search(
+            r"^description:\s*(.*)$", frontmatter, re.MULTILINE
+        )
+        if not description:
+            errors.append(f"{rel}/SKILL.md has no frontmatter description")
+        else:
+            value = description.group(1).strip().strip("'\"")
+            if value in {">", "|", ">-", "|-"}:
+                tail = frontmatter[description.end() :]
+                if not re.search(r"^\s+\S", tail, re.MULTILINE):
+                    errors.append(f"{rel}/SKILL.md has an empty folded description")
+            elif not value:
+                errors.append(f"{rel}/SKILL.md has an empty description")
+
+        metadata_path = skill_dir / "agents" / "openai.yaml"
+        if not metadata_path.is_file():
+            errors.append(f"{rel} missing agents/openai.yaml")
+            continue
+
+        metadata = metadata_path.read_text()
+        for field in ("display_name", "short_description"):
+            raw_value = nested_yaml_raw_value(metadata, "interface", field)
+            value = nested_yaml_value(metadata, "interface", field)
+            if not value:
+                errors.append(f"{rel}/agents/openai.yaml missing interface.{field}")
+            elif not (
+                len(raw_value or "") >= 2
+                and raw_value[0] in "'\""
+                and raw_value[-1] == raw_value[0]
+            ):
+                errors.append(
+                    f"{rel}/agents/openai.yaml interface.{field} must be quoted"
+                )
+            elif field == "short_description" and not 25 <= len(value) <= 64:
+                errors.append(
+                    f"{rel}/agents/openai.yaml interface.short_description "
+                    f"must be 25-64 characters (got {len(value)})"
+                )
+
+        claude_user_invoked = bool(
+            re.search(
+                r"^disable-model-invocation:\s*true\s*$",
+                frontmatter,
+                re.MULTILINE,
+            )
+        )
+        codex_user_invoked = (
+            nested_yaml_value(metadata, "policy", "allow_implicit_invocation")
+            == "false"
+        )
+        if claude_user_invoked != codex_user_invoked:
+            errors.append(
+                f"{rel} user-invocation policy mismatch: "
+                "disable-model-invocation:true must exactly match "
+                "policy.allow_implicit_invocation:false"
+            )
+
+
+def check_versions(errors: list[str]) -> None:
+    manifests = {
+        ".claude-plugin/plugin.json": PLUGIN_JSON,
+        ".claude-plugin/marketplace.json": MARKETPLACE_JSON,
+        "plugins/forgeflow/.codex-plugin/plugin.json": (
+            CODEX_PLUGIN_DIR / ".codex-plugin" / "plugin.json"
+        ),
+    }
+    versions: dict[str, str | None] = {}
+    for label, path in manifests.items():
+        if not path.is_file():
+            errors.append(f"versioned manifest missing: {label}")
+            continue
+        versions[label] = json.loads(path.read_text()).get("version")
+
+    present = {version for version in versions.values() if version}
+    if len(present) > 1:
+        detail = ", ".join(
+            f"{label}={version or 'missing'}" for label, version in versions.items()
+        )
+        errors.append(f"manifest versions do not match: {detail}")
+    for label, version in versions.items():
+        if not version:
+            errors.append(f"{label} has no version")
+
+
+def check_third_party_notices(errors: list[str]) -> None:
+    source = ROOT / "THIRD_PARTY_NOTICES.md"
+    packaged = CODEX_PLUGIN_DIR / "THIRD_PARTY_NOTICES.md"
+    if not source.is_file():
+        errors.append(
+            "THIRD_PARTY_NOTICES.md is required for adapted third-party material"
+        )
+        return
+    if not packaged.is_file():
+        errors.append("plugins/forgeflow/THIRD_PARTY_NOTICES.md is missing")
+    elif packaged.read_bytes() != source.read_bytes():
+        errors.append("Codex Plugin THIRD_PARTY_NOTICES.md is stale")
+
+    source_license = ROOT / "LICENSE"
+    packaged_license = CODEX_PLUGIN_DIR / "LICENSE"
+    if not source_license.is_file():
+        errors.append("LICENSE is required in every ForgeFlow distribution")
+    elif not packaged_license.is_file():
+        errors.append("plugins/forgeflow/LICENSE is missing")
+    elif packaged_license.read_bytes() != source_license.read_bytes():
+        errors.append("Codex Plugin LICENSE is stale")
+
+
+def check_codex_skill_package(errors: list[str]) -> None:
+    """Ensure committed Codex skills exactly match transformed canonical sources."""
+    config = json.loads(PLUGIN_JSON.read_text())
+    expected_dirs = {
+        Path(skill_path).name: ROOT / skill_path.removeprefix("./")
+        for skill_path in config["skills"]
+    }
+    packaged_root = CODEX_PLUGIN_DIR / "skills"
+    if not packaged_root.is_dir():
+        errors.append("plugins/forgeflow/skills is missing")
+        return
+
+    actual_dirs = {path.name for path in packaged_root.iterdir() if path.is_dir()}
+    expected_names = set(expected_dirs)
+    for name in sorted(expected_names - actual_dirs):
+        errors.append(f"Codex Plugin skill missing: {name}")
+    for name in sorted(actual_dirs - expected_names):
+        errors.append(f"Codex Plugin has stale skill: {name}")
+
+    for name in sorted(expected_names & actual_dirs):
+        source_dir = expected_dirs[name]
+        packaged_dir = packaged_root / name
+        source_files = {
+            path.relative_to(source_dir)
+            for path in source_dir.rglob("*")
+            if path.is_file()
+        }
+        packaged_files = {
+            path.relative_to(packaged_dir)
+            for path in packaged_dir.rglob("*")
+            if path.is_file()
+        }
+        if source_files != packaged_files:
+            missing = ", ".join(
+                str(path) for path in sorted(source_files - packaged_files)
+            )
+            extra = ", ".join(
+                str(path) for path in sorted(packaged_files - source_files)
+            )
+            detail = "; ".join(
+                part
+                for part in (
+                    f"missing [{missing}]" if missing else "",
+                    f"extra [{extra}]" if extra else "",
+                )
+                if part
+            )
+            errors.append(f"Codex Plugin files differ for {name}: {detail}")
+
+        for relative in sorted(source_files & packaged_files):
+            source_path = source_dir / relative
+            packaged_path = packaged_dir / relative
+            if source_path.suffix == ".md":
+                expected = codex_markdown(
+                    source_path.read_text(),
+                    is_skill_file=relative == Path("SKILL.md"),
+                ).encode()
+            else:
+                expected = source_path.read_bytes()
+            if packaged_path.read_bytes() != expected:
+                errors.append(f"Codex Plugin content is stale: {name}/{relative}")
+
+        packaged_skill = packaged_dir / "SKILL.md"
+        if packaged_skill.is_file():
+            frontmatter = markdown_frontmatter(packaged_skill.read_text())
+            keys = set(re.findall(r"^([A-Za-z0-9_-]+):", frontmatter, re.MULTILINE))
+            allowed = {"name", "description", "license", "allowed-tools", "metadata"}
+            unsupported = sorted(keys - allowed)
+            if unsupported:
+                errors.append(
+                    f"Codex Plugin {name}/SKILL.md has unsupported frontmatter: "
+                    + ", ".join(unsupported)
+                )
 
 
 # ---------- version ----------
@@ -164,6 +408,9 @@ def main() -> None:
     errors: list[str] = []
     check_clean_tree(errors)
     check_registrations(errors)
+    check_versions(errors)
+    check_third_party_notices(errors)
+    check_codex_skill_package(errors)
     if errors:
         fail(errors)
     print("preflight OK")

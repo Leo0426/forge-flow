@@ -1,7 +1,6 @@
 ---
 name: git-commit
 description: 从当前变更中提炼最小一致性提交，并生成高质量 git commit。
-command: true
 ---
 
 # /git-commit

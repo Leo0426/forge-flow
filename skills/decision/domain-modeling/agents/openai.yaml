@@ -1,0 +1,3 @@
+interface:
+  display_name: "Domain Modeling"
+  short_description: "锐化领域术语、维护 CONTEXT.md，并克制地记录 ADR。"

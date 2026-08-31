@@ -10,7 +10,7 @@
 | 设计原则 | 小而独立、可组合、易修改、跨模型可用 |
 | 关键机制 | 用固定流程约束Agent行为，例如提问澄清、TDD、诊断、架构复盘 |
 | 项目记忆 | 通过CONTEXT.md维护领域语言，通过docs/adr维护架构决策 |
-| 工程闭环 | 需求澄清 → PRD → Issue 拆分 → TDD 实现 → Diagnose 调试 → 架构改进 |
+| 工程闭环 | 需求澄清 → PRD → Issue 拆分 → Implement 编排 → Review → Release → Feedback |
 
 ## 关键 Skills
 
@@ -21,6 +21,7 @@
 | `/decision-forge` | 让 Agent 反复追问需求，避免一上来就写代码 | 需求澄清 |
 | `/domain-modeling` | 锐化领域术语，同时沉淀领域语言和 ADR | DDD + 架构决策记录 |
 | `/coding-with-tdd` | 要求 Agent 按 red-green-refactor 写代码 | 测试驱动开发 |
+| `/implement` | 按依赖图编排 vertical slices、验证和双轴审查 | 可验证交付 |
 | `/diagnose-lite` | 用"复现 → 最小化 → 假设 → 插桩 → 修复 → 回归测试"调试 | 系统化 Debug |
 | `/issue-breakdown` | 把计划拆成可独立执行的 issue | 垂直切片 |
 | `/architecture` | 定期让 Agent 从系统角度找架构恶化点 | 架构治理 |
@@ -50,4 +51,4 @@ AI 的根本问题不是能力不足，而是缺乏约束——它不知道什�
 | 上下文补全 | `/zoom-out-codebase`：分析调用链、数据流、框架语义 |
 | 架构治理 | `/improve-analysis-pipeline`：定期检查规则爆炸、重复规则、上下文缺失 |
 
-关键是**不要只做一个大而全 Agent**，而是按照工程师实际的思维步骤，把能力拆成独立、可组合的 Skill 单元。每个 Skill 解决一个具体问题，可以单独触发，也可以串联成 Flow。
+关键是**不要只做一个大而全 Agent**，而是按照工程师实际的思维步骤，把能力拆成独立、可组合的 Skill 单元。每个 Skill 解决一个具体问题，可以单独触发，也可以按情境组合成执行路径。

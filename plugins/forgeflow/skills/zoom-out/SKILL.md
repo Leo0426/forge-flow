@@ -63,9 +63,9 @@ description: >
 
 ## 衔接
 
-- 发现架构摩擦 → `engineering/architecture`
-- 术语不一致、模块边界模糊 → `decision/decision-forge`
-- 看清上下文后继续实现 → `engineering/coding-with-tdd`
+- 发现架构摩擦 → `forgeflow:architecture`
+- 术语不一致、模块边界模糊 → `forgeflow:decision-forge`
+- 看清上下文后继续实现 → `forgeflow:coding-with-tdd`
 
 ## 禁止行为
 

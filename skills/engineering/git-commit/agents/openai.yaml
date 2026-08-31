@@ -1,0 +1,5 @@
+interface:
+  display_name: "Git Commit"
+  short_description: "从当前变更中提炼并创建最小一致性、可审查的 Git 提交。"
+policy:
+  allow_implicit_invocation: false

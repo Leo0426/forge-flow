@@ -111,7 +111,7 @@ GREEN: 最小实现打通路径
 - 澄清了某个 Interface 的前置条件、后置条件或不变量。
 - 确认了某个模块边界的职责范围。
 
-满足以下条件时，通过 `decision-forge` 创建 ADR：
+满足以下条件时，通过 `forgeflow:decision-forge` 创建 ADR：
 
 - 做出了影响架构、接口或数据模型的决策，且存在真实 trade-off。
 - 没有上下文会让未来读者困惑。

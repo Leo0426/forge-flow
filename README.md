@@ -16,6 +16,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | --- | --- |
 | [`decision/decision-forge`](skills/decision/decision-forge/SKILL.md) | 推进复杂设计与工程决策收敛，把模糊想法变成可执行、可追溯的工程决策 |
 | [`decision/domain-modeling`](skills/decision/domain-modeling/SKILL.md) | 构建并锐化项目领域模型，维护 CONTEXT.md 术语表并克制地记录 ADR |
+| [`decision/to-questionnaire`](skills/decision/to-questionnaire/SKILL.md) | 把决策中的外部知识缺口整理成面向单一知情人的异步问卷 |
 
 ### engineering
 
@@ -23,11 +24,13 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | --- | --- |
 | [`engineering/coding-with-tdd`](skills/engineering/coding-with-tdd/SKILL.md) | 红绿重构循环实现功能或修复 bug，通过公共接口验证行为 |
 | [`engineering/architecture`](skills/engineering/architecture/SKILL.md) | 识别并改进代码库架构复杂度，基于 Deep Module 和分层一致性提出改进候选 |
-| [`engineering/code-review`](skills/engineering/code-review/SKILL.md) | 对当前 diff 做正确性、简化/复用和方法论对齐三类审查 |
+| [`engineering/code-review`](skills/engineering/code-review/SKILL.md) | 对固定 diff 分别做 Standards 与 Spec 双轴审查，并复核每条 finding |
+| [`engineering/implement`](skills/engineering/implement/SKILL.md) | 从 PRD 或 agent-ready tasks 按依赖推进实现、验证和双轴审查 |
 | [`engineering/zoom-out`](skills/engineering/zoom-out/SKILL.md) | 上升一层抽象，给出当前代码区域的系统地图：相关模块、调用者、依赖方向 |
 | [`engineering/git-commit`](skills/engineering/git-commit/SKILL.md) | 从当前变更中提炼最小一致性提交，生成高质量 git commit |
 | [`engineering/research`](skills/engineering/research/SKILL.md) | 委派后台 agent 针对一手来源调研问题，结论沉淀为带引用的 markdown |
 | [`engineering/prototype`](skills/engineering/prototype/SKILL.md) | 构建一次性原型回答设计问题：逻辑用终端状态机，UI 用多变体切换 |
+| [`engineering/wizard`](skills/engineering/wizard/SKILL.md) | 为仅剩人工操作的凭据、第三方配置或一次性切换流程生成安全交互式 Bash 向导 |
 
 ### governance
 
@@ -59,11 +62,12 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | Skill | 说明 |
 | --- | --- |
 | [`misc/setup-forgeflow`](skills/misc/setup-forgeflow/SKILL.md) | 在新仓库中初始化 ForgeFlow agent runtime 上下文（首次使用前运行） |
-| [`misc/personal-skill-builder`](skills/misc/personal-skill-builder/SKILL.md) | 创建、优化和评审结构化 agent skills |
+| [`misc/writing-for-agents`](skills/misc/writing-for-agents/SKILL.md) | 在非 ForgeFlow 源仓库中设计、审查和精简 Agent 会消费的文档 |
+| [`misc/personal-skill-builder`](skills/misc/personal-skill-builder/SKILL.md) | 在 ForgeFlow 源仓库中创建、编辑、审查、精简、注册并验证双平台 Agent Skills |
 | [`misc/terse-communication`](skills/misc/terse-communication/SKILL.md) | 中英双语极简沟通模式，压缩冗余，保留技术准确性 |
 | [`misc/handoff`](skills/misc/handoff/SKILL.md) | 把当前对话压缩成交接文档，供下一个 agent 会话接手 |
 | [`misc/resolving-merge-conflicts`](skills/misc/resolving-merge-conflicts/SKILL.md) | 基于一手来源解决进行中的 git merge/rebase 冲突 |
-| [`misc/ask-forgeflow`](skills/misc/ask-forgeflow/SKILL.md) | 询问当前情境该用哪个 skill 或流程，ForgeFlow 全部 skills 之上的路由器 |
+| [`misc/ask-forgeflow`](skills/misc/ask-forgeflow/SKILL.md) | 询问当前情境该用哪个 Skill 或执行路径，ForgeFlow 全部 Skills 之上的路由器 |
 
 ## 工程生命周期
 
@@ -73,12 +77,15 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | 需求整理 | `product/to-prd` |
 | 决策收敛 | `decision/decision-forge` |
 | 领域建模 | `decision/domain-modeling` |
+| 外部知识收集 | `decision/to-questionnaire` |
 | 技术调研 | `engineering/research` |
 | 原型验证 | `engineering/prototype` |
+| 人工步骤向导 | `engineering/wizard` |
 | 任务拆解 | `governance/issue-breakdown` |
 | Issue 分诊 | `governance/triage` |
 | 大型工作探路 | `governance/wayfinder` |
-| 编码实现 | `engineering/coding-with-tdd` |
+| 实现编排 | `engineering/implement` |
+| TDD 垂直切片 | `engineering/coding-with-tdd` |
 | 架构改进 | `engineering/architecture` |
 | 问题诊断 | `governance/diagnose-lite` |
 | 发布 | `operations/release` |
@@ -105,6 +112,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 
 ```bash
 python3 tools/build_plugins.py
+python3 tools/check_skills.py
 claude --plugin-dir ./build/plugins/claude-code/forgeflow
 ```
 
@@ -136,38 +144,43 @@ codex plugin add forgeflow@forgeflow
 
 ```bash
 python3 tools/build_plugins.py
+python3 tools/check_skills.py
 codex plugin marketplace add ./build/plugins/codex
 codex plugin add forgeflow@forgeflow-local
 ```
 
-安装后在新任务中直接使用斜杠命令：
+安装后在新任务中输入 `$` mention Skill，或运行 `/skills` 后从 picker 选择。下面列出显式调用名；这是 Codex 的官方 Skill 调用方式，和 Claude Code 的 `/forgeflow:<name>` 语法不同（见 [OpenAI Skills 文档](https://developers.openai.com/codex/skills)）：
 
 ```
-/forgeflow:setup-forgeflow      → 初始化仓库运行时上下文（首次使用先运行这个）
-/forgeflow:decision-forge       → 决策收敛
-/forgeflow:domain-modeling      → 领域建模
-/forgeflow:coding-with-tdd      → TDD 红绿重构
-/forgeflow:architecture         → 架构改进
-/forgeflow:code-review          → diff 审查
-/forgeflow:zoom-out             → 系统地图
-/forgeflow:git-commit           → 语义化 commit
-/forgeflow:research             → 一手来源调研
-/forgeflow:prototype            → 一次性原型
-/forgeflow:issue-breakdown      → 任务拆解
-/forgeflow:diagnose-lite        → 问题诊断
-/forgeflow:repo-health          → 仓库健康检查
-/forgeflow:triage               → issue/PR 分诊
-/forgeflow:wayfinder            → 大型工作探路
-/forgeflow:release              → 发布管理
-/forgeflow:operate              → 运维管理
-/forgeflow:discovery            → 问题验证
-/forgeflow:to-prd               → 轻量 PRD
-/forgeflow:feedback-to-roadmap  → 反馈转 roadmap
-/forgeflow:terse-communication  → 极简沟通模式
-/forgeflow:personal-skill-builder → 创建新 skill
-/forgeflow:handoff              → 会话交接文档
-/forgeflow:resolving-merge-conflicts → 解决 merge/rebase 冲突
-/forgeflow:ask-forgeflow        → skill 路由器
+$forgeflow:setup-forgeflow      → 初始化仓库运行时上下文（首次使用先运行这个）
+$forgeflow:decision-forge       → 决策收敛
+$forgeflow:domain-modeling      → 领域建模
+$forgeflow:to-questionnaire     → 生成异步决策问卷
+$forgeflow:coding-with-tdd      → TDD 红绿重构
+$forgeflow:implement            → 按任务依赖实现、验证和审查
+$forgeflow:architecture         → 架构改进
+$forgeflow:code-review          → diff 审查
+$forgeflow:zoom-out             → 系统地图
+$forgeflow:git-commit           → 语义化 commit
+$forgeflow:research             → 一手来源调研
+$forgeflow:prototype            → 一次性原型
+$forgeflow:wizard               → 仅剩人工步骤的安全交互向导
+$forgeflow:issue-breakdown      → 任务拆解
+$forgeflow:diagnose-lite        → 问题诊断
+$forgeflow:repo-health          → 仓库健康检查
+$forgeflow:triage               → issue/PR 分诊
+$forgeflow:wayfinder            → 大型工作探路
+$forgeflow:release              → 发布管理
+$forgeflow:operate              → 运维管理
+$forgeflow:discovery            → 问题验证
+$forgeflow:to-prd               → 轻量 PRD
+$forgeflow:feedback-to-roadmap  → 反馈转 roadmap
+$forgeflow:terse-communication  → 极简沟通模式
+$forgeflow:writing-for-agents   → 编写 Agent 消费的文档
+$forgeflow:personal-skill-builder → 创建新 skill
+$forgeflow:handoff              → 会话交接文档
+$forgeflow:resolving-merge-conflicts → 解决 merge/rebase 冲突
+$forgeflow:ask-forgeflow        → skill 路由器
 
 ```
 
@@ -203,7 +216,7 @@ python3 tools/release.py patch             # 校验 → bump 版本 → CHANGELO
 python3 tools/release.py minor --push      # 发布并推送 commit 与 tag 到 origin
 ```
 
-发布脚本的 preflight 会校验工作区干净，以及每个 skill 在 `plugin.json`、顶层 README、bucket README 和斜杠命令列表中的注册一致性（对应[添加 Skill 检查清单](CLAUDE.md)）；版本号在 `plugin.json` 与 `marketplace.json` 中同步更新。
+发布脚本的 preflight 会校验工作区干净、每个 Skill 在 `plugin.json` / 顶层 README / bucket README / 显式调用名列表中的注册一致性、Claude/Codex 调用策略、Codex Plugin 同源性和许可文件（对应[添加 Skill 检查清单](CLAUDE.md)）；版本号在 `plugin.json` 与 `marketplace.json` 中同步更新。开发中的脏工作区先运行 `python3 tools/build_plugins.py`，再运行 `python3 tools/check_skills.py`。
 
 ## 项目结构
 
@@ -228,6 +241,8 @@ tools/          插件打包与发布脚本
 ## 鸣谢
 
 [mattpocock/skills](https://github.com/mattpocock/skills) — 把工程师工作方式显式化为可触发 Skill 的最佳范例。
+
+本项目中实质性改编的第三方内容及对应许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 许可证
 

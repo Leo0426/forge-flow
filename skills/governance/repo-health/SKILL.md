@@ -31,7 +31,7 @@ Repo Health 用于轻量治理代码仓库，帮助维护者和管理者知道�
 
 - 代码是否偏离 CONTEXT、ADR 或 README 中的约定。
 - 是否出现浅模块、跨层调用、抽象泄露。
-- 是否需要 `engineering/architecture`。
+- 是否需要 `forgeflow:architecture`。
 
 ### 3. Quality gates
 
@@ -73,11 +73,11 @@ Repo Health 用于轻量治理代码仓库，帮助维护者和管理者知道�
 
 ## 分流规则
 
-- 架构问题 -> `engineering/architecture`。
-- 决策冲突 -> `decision/decision-forge`。
-- 运行风险 -> `operations/operate`。
-- 发布风险 -> `operations/release`。
-- 任务拆解 -> `governance/issue-breakdown`。
+- 架构问题 -> `forgeflow:architecture`。
+- 决策冲突 -> `forgeflow:decision-forge`。
+- 运行风险 -> `forgeflow:operate`。
+- 发布风险 -> `forgeflow:release`。
+- 任务拆解 -> `forgeflow:issue-breakdown`。
 
 ## 禁止行为
 
@@ -85,4 +85,3 @@ Repo Health 用于轻量治理代码仓库，帮助维护者和管理者知道�
 - 把风格偏好当成治理问题。
 - 忽略已有 ADR。
 - 列出无法行动的大而空建议。
-

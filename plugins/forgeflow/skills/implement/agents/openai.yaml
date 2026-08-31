@@ -1,0 +1,5 @@
+interface:
+  display_name: "Implement"
+  short_description: "按依赖关系实现、审查并验证已经明确的工程任务或本地 issue。"
+policy:
+  allow_implicit_invocation: false

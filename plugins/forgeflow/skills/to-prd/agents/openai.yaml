@@ -1,0 +1,3 @@
+interface:
+  display_name: "To PRD"
+  short_description: "将想法和粗略需求整理成具有验收条件、可直接实现的轻量 PRD。"

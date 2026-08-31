@@ -1,0 +1,3 @@
+interface:
+  display_name: "Coding with TDD"
+  short_description: "通过红绿重构、垂直切片和公共接口测试实现功能或修复缺陷。"

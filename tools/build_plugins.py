@@ -14,31 +14,45 @@ Output:
 """
 
 import json
-import re
 import shutil
 import sys
 from pathlib import Path
+
+from plugin_content import codex_markdown
 
 ROOT = Path(__file__).parent.parent
 PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
 BUILD_DIR = ROOT / "build" / "plugins"
 CODEX_PLUGIN_DIR = ROOT / "plugins" / "forgeflow"
 CODEX_MARKETPLACE_JSON = ROOT / ".agents" / "plugins" / "marketplace.json"
+THIRD_PARTY_NOTICES = ROOT / "THIRD_PARTY_NOTICES.md"
+LICENSE_FILE = ROOT / "LICENSE"
 
 
 def load_plugin_config() -> dict:
+    if not THIRD_PARTY_NOTICES.is_file():
+        sys.exit(
+            "error: THIRD_PARTY_NOTICES.md is required because ForgeFlow "
+            "contains adapted third-party material"
+        )
+    if not LICENSE_FILE.is_file():
+        sys.exit("error: LICENSE is required in every ForgeFlow distribution")
     with open(PLUGIN_JSON) as f:
         return json.load(f)
 
 
 def resolve_skill_dirs(config: dict) -> list[Path]:
     dirs = []
+    missing = []
     for skill_path in config["skills"]:
         resolved = (ROOT / skill_path).resolve()
         if not resolved.is_dir():
-            print(f"warning: skill directory not found: {resolved}", file=sys.stderr)
+            missing.append(resolved)
             continue
         dirs.append(resolved)
+    if missing:
+        formatted = "\n".join(f"  - {path}" for path in missing)
+        sys.exit(f"error: configured skill directories not found:\n{formatted}")
     return dirs
 
 
@@ -65,6 +79,9 @@ def build_claude_code(config: dict, skill_dirs: list[Path]) -> Path:
     with open(plugin_dir / "plugin.json", "w") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
 
+    shutil.copy2(THIRD_PARTY_NOTICES, out / THIRD_PARTY_NOTICES.name)
+    shutil.copy2(LICENSE_FILE, out / LICENSE_FILE.name)
+
     return out
 
 
@@ -83,20 +100,13 @@ def build_codex_plugin(config: dict, skill_dirs: list[Path], plugin_dir: Path) -
         dest = plugin_dir / "skills" / skill_dir.name
         shutil.copytree(skill_dir, dest)
         skill_md = dest / "SKILL.md"
-        body = skill_md.read_text()
-        body = re.sub(
-            r"^disable-model-invocation:\s*true\s*\n",
-            "",
-            body,
-            flags=re.MULTILINE,
-        )
-        skill_md.write_text(body)
         for markdown_file in dest.rglob("*.md"):
-            markdown = markdown_file.read_text()
-            markdown = "\n".join(
-                line.rstrip() for line in markdown.splitlines()
-            ).rstrip() + "\n"
-            markdown_file.write_text(markdown)
+            markdown_file.write_text(
+                codex_markdown(
+                    markdown_file.read_text(),
+                    is_skill_file=markdown_file == skill_md,
+                )
+            )
 
     # Plugin manifest: .codex-plugin/plugin.json
     plugin_manifest = {
@@ -137,6 +147,9 @@ def build_codex_plugin(config: dict, skill_dirs: list[Path], plugin_dir: Path) -
     with open(codex_plugin_dir / "plugin.json", "w") as f:
         json.dump(plugin_manifest, f, ensure_ascii=False, indent=2)
         f.write("\n")
+
+    shutil.copy2(THIRD_PARTY_NOTICES, plugin_dir / THIRD_PARTY_NOTICES.name)
+    shutil.copy2(LICENSE_FILE, plugin_dir / LICENSE_FILE.name)
 
 
 def write_codex_marketplace(path: Path, name: str, display_name: str) -> None:

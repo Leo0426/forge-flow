@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup ForgeFlow"
+  short_description: "为 Claude Code 与 Codex 配置仓库运行时。"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ask ForgeFlow"
+  short_description: "根据当前情境选择合适的 ForgeFlow Skill 和执行路径。"
+policy:
+  allow_implicit_invocation: false

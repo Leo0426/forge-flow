@@ -42,7 +42,7 @@ description: >
 
 每个已分诊的 issue 应恰好携带一个类别角色和一个状态角色。如果状态角色冲突，先标记并询问维护者，再做任何其他事。
 
-以上是规范角色名——issue tracker 中实际使用的 label 字符串可能不同。映射关系应该已经提供给你；如果没有，先运行 `misc/setup-forgeflow`。
+以上是规范角色名——issue tracker 中实际使用的 label 字符串可能不同。映射关系应该已经提供给你；如果没有，先运行 `forgeflow:setup-forgeflow`。
 
 状态流转：未打标签的 issue 通常先进入 `needs-triage`；从那里流向 `needs-info`、`ready-for-agent`、`ready-for-human` 或 `wontfix`；处理完毕进入 `resolved`。报告者回复后，`needs-info` 回到 `needs-triage`。维护者可以随时覆盖——看起来异常的流转要先标记并询问，再执行。
 
@@ -75,7 +75,7 @@ description: >
 
 3. **验证声明。** 在任何追问之前，先确认声明是否成立。对于 bug，按报告者的步骤复现。对于 PR，确认 diff 做到了它声称的事——检出代码，运行相关测试或命令。报告结果：已确认（附代码路径）、失败、或细节不足（这是强烈的 `needs-info` 信号）。经过确认的验证能产出更有力的 agent brief。
 
-4. **追问收敛（如需要）。** 如果请求需要进一步明确，结合 `decision/decision-forge` 和 `decision/domain-modeling` 一起推进——一次一个问题地把请求磨成型，同时锐化领域术语，决策落定时就地更新 `CONTEXT.md` / ADR。
+4. **追问收敛（如需要）。** 如果请求需要进一步明确，结合 `forgeflow:decision-forge` 和 `forgeflow:domain-modeling` 一起推进——一次一个问题地把请求磨成型，同时锐化领域术语，决策落定时就地更新 `CONTEXT.md` / ADR。
 
 5. **应用结果：**
    - `ready-for-agent` — 发布 agent brief 评论（[AGENT-BRIEF.md](AGENT-BRIEF.md)）。

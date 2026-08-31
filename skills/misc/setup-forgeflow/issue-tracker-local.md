@@ -7,6 +7,7 @@
 - 每个功能一个目录：`.scratch/<feature-slug>/`
 - PRD 文件：`.scratch/<feature-slug>/PRD.md`
 - 实现 issues：`.scratch/<feature-slug>/issues/<NN>-<slug>.md`，从 `01` 开始编号
+- 类别记录在每个 issue 文件顶部附近的 `Category:` 行，值使用 `triage-labels.md` 中 `bug` 或 `enhancement` 对应的实际字符串
 - Triage 状态记录在每个 issue 文件顶部附近的 `Status:` 行（role 字符串见 `triage-labels.md`）
 - 评论和对话历史追加到文件底部的 `## 评论` 标题下
 
@@ -16,11 +17,11 @@
 
 ## 当 skill 说"获取相关工单"时
 
-读取引用路径处的文件。用户通常会直接传入路径或 issue 编号。
+读取引用路径处的文件。用户通常会直接传入路径或 issue 编号；按类别或状态筛选时分别查询 `Category:` 与 `Status:` 行，并用 `triage-labels.md` 反向解析规范 role。
 
 ## Wayfinding operations
 
-`governance/wayfinder` 的地图和 tickets 在本地 tracker 下的物理形态：
+`forgeflow:wayfinder` 的地图和 tickets 在本地 tracker 下的物理形态：
 
 - **地图**：`.scratch/<effort-slug>/MAP.md`，顶部标注 `Labels: wayfinder:map`。正文即地图正文（Destination / Notes / Decisions so far / Not yet specified / Out of scope）。
 - **子 ticket**：`.scratch/<effort-slug>/issues/<NN>-<slug>.md`，从 `01` 开始编号。顶部标注 `Labels: wayfinder:<type>`（`research` / `prototype` / `grilling` / `task` 之一）和 `Status:` 行。
