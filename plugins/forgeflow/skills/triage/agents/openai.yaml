@@ -1,5 +1,5 @@
 interface:
-  display_name: "Triage"
+  display_name: "任务分诊"
   short_description: "通过规范角色状态机分诊 issue 和外部 PR。"
 policy:
   allow_implicit_invocation: false

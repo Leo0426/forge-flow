@@ -1,14 +1,6 @@
 # Third-Party Notices
 
-## mattpocock/skills
-
-ForgeFlow 的多项能力借鉴并实质性改编自 [mattpocock/skills](https://github.com/mattpocock/skills)，包括 `implement`、`code-review`、`wizard`、`writing-for-agents`、`to-questionnaire`、`diagnose-lite`、`setup-forgeflow`、`ask-forgeflow` 和跨平台 Skill invocation metadata。参考版本：
-
-```text
-6654f6b60cd9d5be8b54c6fafe44346dabeb3b76
-```
-
-上游项目按 MIT License 提供：
+以下版权与许可声明适用于项目中包含的第三方改编内容。
 
 ```text
 MIT License

@@ -1,4 +1,4 @@
-# Code Review Baseline
+# 代码审查基线
 
 这是仓库规则之外的审查下限。它提供检查方向，不制造硬性标准；仓库明确规则优先，smell 只能作为 judgement call 报告。
 

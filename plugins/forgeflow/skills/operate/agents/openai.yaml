@@ -1,3 +1,3 @@
 interface:
-  display_name: "Operate"
-  short_description: "建立上线后的可观测性、runbook、incident 和维护节奏。"
+  display_name: "运行维护"
+  short_description: "建立上线后的可观测性、操作手册、事件处置流程与日常维护节奏。"

@@ -1,3 +1,3 @@
 interface:
-  display_name: "Discovery"
+  display_name: "需求探索"
   short_description: "验证问题、用户、替代方案、MVP 范围和可衡量的成功指标。"

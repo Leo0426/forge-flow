@@ -1,6 +1,6 @@
 {
   "name": "forgeflow",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "面向个人开发者的 AI 协作软件工程能力框架。",
   "author": {
     "name": "leo"
@@ -16,12 +16,14 @@
     "./skills/engineering/implement",
     "./skills/engineering/architecture",
     "./skills/engineering/git-commit",
+    "./skills/engineering/pr",
     "./skills/engineering/research",
     "./skills/engineering/prototype",
     "./skills/engineering/wizard",
     "./skills/governance/issue-breakdown",
     "./skills/governance/diagnose-lite",
     "./skills/governance/repo-health",
+    "./skills/governance/retro",
     "./skills/governance/triage",
     "./skills/governance/wayfinder",
     "./skills/operations/release",

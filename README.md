@@ -1,14 +1,70 @@
 # ForgeFlow
 
-面向个人开发者的 AI 协作软件工程能力框架。把优秀工程师的工作方法协议化，以 Claude Code / Codex 插件形式分发，让 Agent 在固定流程约束下工作，而不是自由发挥。
+面向个人开发者的 AI 协作软件工程框架。将需求澄清、设计、实现、审查、发布和维护整理成可调用的工作流程，通过 Claude Code 与 Codex 插件分发。
 
-## 设计思路
+**31 个 Skill · 中文说明与显示名称 · 双平台分发**
 
-AI 的问题不是能力不足，而是缺乏约束——不知道何时停下来问、何时写测试、何时从全局看问题。ForgeFlow 的每个 Skill 是一个约束单元，把工程师的判断时机固化成可触发的流程。
+[快速开始](#快速开始) · [选择工作流程](#选择工作流程) · [能力索引](#能力索引) · [更新](#更新) · [开发与验证](#开发与验证)
 
-详见 [meta/PHILOSOPHY.md](meta/PHILOSOPHY.md) 和 [meta/METHODOLOGY.md](meta/METHODOLOGY.md)。
+## 快速开始
 
-## Skills
+### 1. 安装插件
+
+**Claude Code**：在对话中执行，安装后跨会话生效。
+
+```text
+/plugin marketplace add Leo0426/forge-flow
+/plugin install forgeflow@forgeflow
+```
+
+**Codex**：在终端执行，安装后启动一个新任务。
+
+```bash
+codex plugin marketplace add Leo0426/forge-flow
+codex plugin add forgeflow@forgeflow
+codex plugin list
+```
+
+在线安装无需克隆仓库或运行构建脚本。需要固定 Codex 版本时，首次添加 marketplace 可使用 `codex plugin marketplace add Leo0426/forge-flow --ref vX.Y.Z`；将占位符替换为已有版本标签。
+
+### 2. 初始化目标项目
+
+在你希望使用 ForgeFlow 的项目中调用配置 Skill：
+
+| 平台 | 调用 |
+| --- | --- |
+| Claude Code | `/forgeflow:setup-forgeflow` |
+| Codex | `$forgeflow:setup-forgeflow` |
+
+它会检查项目已有约定，配置任务管理、领域文档和 Agent 运行时协议。默认使用本地 Markdown 工单；已有外部 tracker 时按项目配置核验能力。已有 ForgeFlow 配置的项目也使用此入口升级，保留仓库定制。
+
+### 3. 描述当前任务
+
+不确定从哪里开始时，调用 `/forgeflow:ask-forgeflow`（Claude Code）或 `$forgeflow:ask-forgeflow`（Codex），附上当前问题。例如：
+
+```text
+我有一个个人记账工具的想法，想先验证是否值得做。应该从哪个流程开始？
+```
+
+日常调用只使用 Skill 名，不带 `engineering/` 等分类目录。Codex 也可以输入 `$` 或通过 `/skills` 选择能力。
+
+## 选择工作流程
+
+按当前问题选择入口；每一步的产物可以交给下一步使用。
+
+| 当前情境 | 建议路径 |
+| --- | --- |
+| 想法尚未验证 | `discovery` → `to-prd` → `issue-breakdown` |
+| 设计存在分歧 | `decision-forge`，按需使用 `research`、`prototype`、`domain-modeling` |
+| 已有明确需求或任务 | `implement` → `coding-with-tdd` → `code-review` |
+| 遇到 bug | `diagnose-lite` → `coding-with-tdd` → `code-review` |
+| 工作超出一次会话 | `wayfinder`；中途使用 `handoff` 交接 |
+| 代码准备交付 | `git-commit` → `pr` → `release` |
+| 发布后维护与改进 | `operate`、`repo-health`、`retro` → `feedback-to-roadmap` |
+
+## 能力索引
+
+以下链接指向唯一维护源 `skills/`。分类用于组织仓库；两个平台的调用标识保持一致，前缀分别为 `/forgeflow:` 与 `$forgeflow:`。
 
 ### decision
 
@@ -28,6 +84,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | [`engineering/implement`](skills/engineering/implement/SKILL.md) | 从 PRD 或 agent-ready tasks 按依赖推进实现、验证和双轴审查 |
 | [`engineering/zoom-out`](skills/engineering/zoom-out/SKILL.md) | 上升一层抽象，给出当前代码区域的系统地图：相关模块、调用者、依赖方向 |
 | [`engineering/git-commit`](skills/engineering/git-commit/SKILL.md) | 从当前变更中提炼最小一致性提交，生成高质量 git commit |
+| [`engineering/pr`](skills/engineering/pr/SKILL.md) | 编写 PR 标题与正文，说明行为变化、验证证据、影响与回滚 |
 | [`engineering/research`](skills/engineering/research/SKILL.md) | 委派后台 agent 针对一手来源调研问题，结论沉淀为带引用的 markdown |
 | [`engineering/prototype`](skills/engineering/prototype/SKILL.md) | 构建一次性原型回答设计问题：逻辑用终端状态机，UI 用多变体切换 |
 | [`engineering/wizard`](skills/engineering/wizard/SKILL.md) | 为仅剩人工操作的凭据、第三方配置或一次性切换流程生成安全交互式 Bash 向导 |
@@ -39,6 +96,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | [`governance/issue-breakdown`](skills/governance/issue-breakdown/SKILL.md) | 用垂直切片把 PRD 或计划拆成可独立验证的工程任务 |
 | [`governance/diagnose-lite`](skills/governance/diagnose-lite/SKILL.md) | 轻量诊断：最小复现、假设、验证、修复、再验证 |
 | [`governance/repo-health`](skills/governance/repo-health/SKILL.md) | 检查仓库健康度：ownership、依赖、安全、架构漂移、测试质量 |
+| [`governance/retro`](skills/governance/retro/SKILL.md) | 从真实 Agent 会话提炼导航、质量检查、规范和工具改进 |
 | [`governance/triage`](skills/governance/triage/SKILL.md) | 通过分诊角色状态机推进 issue 和外部 PR：分类、验证、撰写 agent brief |
 | [`governance/wayfinder`](skills/governance/wayfinder/SKILL.md) | 把超出单 session 的大块工作规划成调查型 tickets 地图，逐个解决直到路线清晰 |
 
@@ -61,7 +119,7 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 
 | Skill | 说明 |
 | --- | --- |
-| [`misc/setup-forgeflow`](skills/misc/setup-forgeflow/SKILL.md) | 在新仓库中初始化 ForgeFlow agent runtime 上下文（首次使用前运行） |
+| [`misc/setup-forgeflow`](skills/misc/setup-forgeflow/SKILL.md) | 首次初始化或升级已有 ForgeFlow 运行时协议，保留仓库定制 |
 | [`misc/writing-for-agents`](skills/misc/writing-for-agents/SKILL.md) | 在非 ForgeFlow 源仓库中设计、审查和精简 Agent 会消费的文档 |
 | [`misc/personal-skill-builder`](skills/misc/personal-skill-builder/SKILL.md) | 在 ForgeFlow 源仓库中创建、编辑、审查、精简、注册并验证双平台 Agent Skills |
 | [`misc/terse-communication`](skills/misc/terse-communication/SKILL.md) | 中英双语极简沟通模式，压缩冗余，保留技术准确性 |
@@ -69,90 +127,11 @@ AI 的问题不是能力不足，而是缺乏约束——不知道何时停下�
 | [`misc/resolving-merge-conflicts`](skills/misc/resolving-merge-conflicts/SKILL.md) | 基于一手来源解决进行中的 git merge/rebase 冲突 |
 | [`misc/ask-forgeflow`](skills/misc/ask-forgeflow/SKILL.md) | 询问当前情境该用哪个 Skill 或执行路径，ForgeFlow 全部 Skills 之上的路由器 |
 
-## 工程生命周期
+<details>
+<summary>展开全部显式调用名（Codex；Claude Code 将开头的 $ 换成 /）</summary>
 
-| 阶段 | 推荐 Skill |
-| --- | --- |
-| 问题验证 | `product/discovery` |
-| 需求整理 | `product/to-prd` |
-| 决策收敛 | `decision/decision-forge` |
-| 领域建模 | `decision/domain-modeling` |
-| 外部知识收集 | `decision/to-questionnaire` |
-| 技术调研 | `engineering/research` |
-| 原型验证 | `engineering/prototype` |
-| 人工步骤向导 | `engineering/wizard` |
-| 任务拆解 | `governance/issue-breakdown` |
-| Issue 分诊 | `governance/triage` |
-| 大型工作探路 | `governance/wayfinder` |
-| 实现编排 | `engineering/implement` |
-| TDD 垂直切片 | `engineering/coding-with-tdd` |
-| 架构改进 | `engineering/architecture` |
-| 问题诊断 | `governance/diagnose-lite` |
-| 发布 | `operations/release` |
-| 运维 | `operations/operate` |
-| 反馈迭代 | `product/feedback-to-roadmap` |
-| 仓库治理 | `governance/repo-health` |
-
-## 安装
-
-### Claude Code（推荐：marketplace 持久安装）
-
-本仓库根目录即插件本体，无需构建。在 Claude Code 对话中执行：
-
-```
-/plugin marketplace add Leo0426/forge-flow
-/plugin install forgeflow@forgeflow
-```
-
-安装后跨会话持久生效。
-
-### Claude Code（本地开发：临时加载）
-
-修改 skill 后本地验证用，只在当前会话生效：
-
-```bash
-python3 tools/build_plugins.py
-python3 tools/check_skills.py
-claude --plugin-dir ./build/plugins/claude-code/forgeflow
-```
-
-### Codex（推荐：GitHub 在线安装）
-
-无需克隆仓库或运行构建脚本，直接将 GitHub 仓库添加为 Codex marketplace：
-
-```bash
-codex plugin marketplace add Leo0426/forge-flow
-codex plugin add forgeflow@forgeflow
-```
-
-安装后启动一个新的 Codex 任务，使插件中的 skills 生效。可用以下命令确认安装状态：
-
-```bash
-codex plugin list
-```
-
-如果需要固定到特定版本，可以在首次添加 marketplace 时指定 Git tag：
-
-```bash
-codex plugin marketplace add Leo0426/forge-flow --ref vX.Y.Z
-codex plugin add forgeflow@forgeflow
-```
-
-### Codex（本地开发）
-
-修改 skill 后使用独立的 `forgeflow-local` marketplace 验证，避免覆盖在线安装源：
-
-```bash
-python3 tools/build_plugins.py
-python3 tools/check_skills.py
-codex plugin marketplace add ./build/plugins/codex
-codex plugin add forgeflow@forgeflow-local
-```
-
-安装后在新任务中输入 `$` mention Skill，或运行 `/skills` 后从 picker 选择。下面列出显式调用名；这是 Codex 的官方 Skill 调用方式，和 Claude Code 的 `/forgeflow:<name>` 语法不同（见 [OpenAI Skills 文档](https://developers.openai.com/codex/skills)）：
-
-```
-$forgeflow:setup-forgeflow      → 初始化仓库运行时上下文（首次使用先运行这个）
+```text
+$forgeflow:setup-forgeflow      → 首次初始化或升级已有仓库运行时协议
 $forgeflow:decision-forge       → 决策收敛
 $forgeflow:domain-modeling      → 领域建模
 $forgeflow:to-questionnaire     → 生成异步决策问卷
@@ -162,6 +141,8 @@ $forgeflow:architecture         → 架构改进
 $forgeflow:code-review          → diff 审查
 $forgeflow:zoom-out             → 系统地图
 $forgeflow:git-commit           → 语义化 commit
+$forgeflow:pr                   → 编写 PR 标题、正文与验证证据
+$forgeflow:retro                → 复盘 Agent 会话并改进协作环境
 $forgeflow:research             → 一手来源调研
 $forgeflow:prototype            → 一次性原型
 $forgeflow:wizard               → 仅剩人工步骤的安全交互向导
@@ -177,73 +158,95 @@ $forgeflow:to-prd               → 轻量 PRD
 $forgeflow:feedback-to-roadmap  → 反馈转 roadmap
 $forgeflow:terse-communication  → 极简沟通模式
 $forgeflow:writing-for-agents   → 编写 Agent 消费的文档
-$forgeflow:personal-skill-builder → 创建新 skill
+$forgeflow:personal-skill-builder → 创建、维护并验证 ForgeFlow Skill 包
 $forgeflow:handoff              → 会话交接文档
 $forgeflow:resolving-merge-conflicts → 解决 merge/rebase 冲突
 $forgeflow:ask-forgeflow        → skill 路由器
-
 ```
+
+</details>
 
 ## 更新
 
-### Claude Code（marketplace 安装）
+更新前可查看 [变更日志](CHANGELOG.md)；版本标签使用 `vX.Y.Z`。
 
-```
+**Claude Code**：
+
+```text
 /plugin marketplace update forgeflow
 /plugin update forgeflow@forgeflow
 ```
 
-marketplace 安装跟随本仓库 GitHub 默认分支；每个发布版本都有对应的 `vX.Y.Z` tag 和 [CHANGELOG.md](CHANGELOG.md) 条目，更新前可先查看变更。
-
-### Codex（在线安装）
+**Codex**：
 
 ```bash
 codex plugin marketplace upgrade forgeflow
 codex plugin add forgeflow@forgeflow
 ```
 
-更新后启动一个新的 Codex 任务。使用 `--ref vX.Y.Z` 固定版本的 marketplace 不会自动切换到新 tag；如需升级固定版本，应移除后使用新的 `--ref` 重新添加。
+更新后启动一个新的 Codex 任务。使用 `--ref` 固定版本时，需移除旧 marketplace，再以新标签重新添加，才会切换版本。
 
-### 本地开发
+**升级项目配置**：插件更新不会自动修改项目里的 `docs/agents/` 或自定义配置路径。在目标项目运行 `setup-forgeflow`，要求“升级已有运行时协议”。它会保留路径、标签映射和领域布局，核验已有工单的归属、依赖及认领。详见[升级协议](skills/misc/setup-forgeflow/UPGRADE.md)。
 
-重新运行 `python3 tools/build_plugins.py` 刷新构建产物。Claude Code 的 `--plugin-dir` 每次启动读取最新构建；Codex 重新执行 `codex plugin add forgeflow@forgeflow-local`，然后启动一个新任务。
+## 开发与验证
 
-## 发布（维护者）
+环境要求：Python 3、Bash，以及支持 PTY 的 POSIX 系统。当前验证覆盖 Python 3.9 与 3.12；平台能力缺失会使门禁失败。
+
+只编辑 `skills/<bucket>/<name>/` 中的维护源，随后重建发行物并运行检查：
 
 ```bash
-python3 tools/release.py patch --dry-run   # 预检 + 预览将写入 CHANGELOG 的提交
-python3 tools/release.py patch             # 校验 → bump 版本 → CHANGELOG → 构建 → commit + tag
-python3 tools/release.py minor --push      # 发布并推送 commit 与 tag 到 origin
+python3 tools/build_plugins.py
+python3 tools/verify.py
 ```
 
-发布脚本的 preflight 会校验工作区干净、每个 Skill 在 `plugin.json` / 顶层 README / bucket README / 显式调用名列表中的注册一致性、Claude/Codex 调用策略、Codex Plugin 同源性和许可文件（对应[添加 Skill 检查清单](CLAUDE.md)）；版本号在 `plugin.json` 与 `marketplace.json` 中同步更新。开发中的脏工作区先运行 `python3 tools/build_plugins.py`，再运行 `python3 tools/check_skills.py`。
+构建先在临时目录生成并校验双端入口，再替换输出；生成失败保留旧包，常规替换失败尝试恢复旧输出。验证覆盖注册、内容同步、发现入口、Bash 语法及回归测试，允许工作区存在未提交变更。添加能力还需遵循 [Skill 检查清单](CLAUDE.md)。
 
-## 项目结构
+### 本地试用
 
-```
-skills/         可复用 skill，按 bucket 分类
-  decision/
-  engineering/
-  governance/
-  operations/
-  product/
-  misc/
-.agents/plugins/marketplace.json  Codex 在线 marketplace 清单
-plugins/forgeflow/                Codex 可安装发行包（由构建脚本生成）
-meta/           设计文档
-  PHILOSOPHY.md   核心思路
-  METHODOLOGY.md  架构设计方法论
-CONTEXT.md      领域术语表
-CHANGELOG.md    版本变更记录
-tools/          插件打包与发布脚本
+Claude Code 临时加载本次构建，只在当前会话生效：
+
+```bash
+claude --plugin-dir ./build/plugins/claude-code/forgeflow
 ```
 
-## 鸣谢
+Codex 使用独立的本地 marketplace：
 
-[mattpocock/skills](https://github.com/mattpocock/skills) — 把工程师工作方式显式化为可触发 Skill 的最佳范例。
+```bash
+codex plugin marketplace add ./build/plugins/codex
+codex plugin add forgeflow@forgeflow-local
+```
 
-本项目中实质性改编的第三方内容及对应许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+修改后重新构建；Claude Code 重启临时加载会话，Codex 重新执行本地插件安装并启动新任务。
 
-## 许可证
+### 发布版本
 
-MIT
+先提交功能和文档改动，确保工作区干净，再运行：
+
+```bash
+python3 tools/release.py minor --dry-run   # 预检并预览下一版本
+python3 tools/release.py minor             # 更新版本、归档日志、构建、创建提交和标签
+```
+
+`patch` 用于修复版本，`minor` 用于新增能力。发布脚本运行统一门禁，校验版本递增及标签冲突，同步双端版本与发行物；优先归档人工整理的 `Unreleased`，为空时使用上次标签以来的提交记录。默认仅创建本地提交和标签；需要推送到 `origin` 时显式添加 `--push`。
+
+## 项目结构与维护边界
+
+```text
+skills/<bucket>/<name>/           Skill 维护源与调用元数据
+.claude-plugin/                  Claude Code 插件与 marketplace 清单
+.agents/plugins/marketplace.json Codex 在线 marketplace 清单
+plugins/forgeflow/               已提交的 Codex 发行包（构建生成）
+build/plugins/                   本地试用产物（不提交）
+meta/                            设计思路与工程方法论
+CONTEXT.md                       领域语言与概念模型
+CHANGELOG.md                     版本变更记录
+tools/                           构建、验证、测试与发布脚本
+```
+
+设计依据见[核心思路](meta/PHILOSOPHY.md)与[工程方法论](meta/METHODOLOGY.md)。
+
+## 鸣谢与许可
+
+感谢 [mattpocock/skills](https://github.com/mattpocock/skills) 对工程工作方式的整理。实质性改编的第三方内容及对应许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+本项目采用 [MIT 许可证](LICENSE)。

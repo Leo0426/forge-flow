@@ -5,7 +5,7 @@ description: >
   ADR/CONTEXT 新鲜度、架构漂移、测试质量和质量门禁。
 ---
 
-# Repo Health
+# 仓库健康检查
 
 Repo Health 用于轻量治理代码仓库，帮助维护者和管理者知道仓库是否可持续演进。
 

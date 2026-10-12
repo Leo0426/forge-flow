@@ -5,7 +5,7 @@ description: >
   和披露式参考。ForgeFlow 源仓库中的 Skill 修改交给 forgeflow:personal-skill-builder 完成交付闭环；本 Skill 提供写作原则。
 ---
 
-# Writing For Agents
+# 编写 Agent 文档
 
 把 Agent 文档当作可执行 Interface 来设计。目标不是让文字更像说明书，而是让 Agent 在不同任务分支中稳定取得恰好需要的信息，并且知道何时算完成。
 

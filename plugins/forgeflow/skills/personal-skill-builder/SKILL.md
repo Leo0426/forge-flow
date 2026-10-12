@@ -5,7 +5,7 @@ description: >
   发行物和验证门禁。普通仓库中的 Agent 文档与通用 Skill 使用 forgeflow:writing-for-agents。
 ---
 
-# Personal Skill Builder
+# ForgeFlow 技能维护
 
 把想法、prompt 或重复工作方式转化为可复用的 ForgeFlow Skill。这个维护能力只在 ForgeFlow 源仓库运行；它不在安装了 ForgeFlow 的普通消费仓库里创建本项目专属目录或注册项。
 
@@ -138,7 +138,7 @@ disable-model-invocation: true
 
 ```yaml
 interface:
-  display_name: "Human Readable Name"
+  display_name: "面向用户的技能名称"
   short_description: "创建一个完整 Agent Skill，并说明它的核心结果和适用边界。"
 ```
 

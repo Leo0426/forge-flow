@@ -4,7 +4,7 @@ description: 询问当前情境该用哪个 Skill 或执行路径。ForgeFlow �
 disable-model-invocation: true
 ---
 
-# Ask ForgeFlow
+# ForgeFlow 使用指南
 
 你记不住每个 skill，所以来问。这个 skill 只做路由：每次选出**一个**最合适的下一步，然后停止。它不代替目标 skill 执行，也不自动越过 user-invoked 边界；用户需要显式运行推荐命令。
 
@@ -15,6 +15,8 @@ disable-model-invocation: true
 - 无法识别 runtime：分别给出 Claude Code 与 Codex 两种写法并标注，不能猜一种。
 
 如果用户明确要看完整路线，可以展示后续候选序列，但仍只把第一项标为“下一步”。**执行路径**会按当前情境组合多个 Skills；下面的路径是路由参考，不是本次自动执行计划。
+
+在说明候选 Skill 的能力或建议跳过某个步骤之前，先读取对应 `SKILL.md`，核对触发边界、前置条件和完成条件。下面的摘要只用于筛选候选，不是执行契约；只加载本次涉及的候选，不遍历全部正文。
 
 ## 主路径：想法 → 上线
 
@@ -32,7 +34,7 @@ disable-model-invocation: true
    - **是** → **`forgeflow:issue-breakdown`** 用 tracer bullet 垂直切片拆成可独立验证的任务（本地 `.scratch/` 或已配置的外部 tracker），每个 ready task 在新 session 中交给 **`forgeflow:implement`**。
    - **否** → 把当前已确认范围直接交给 **`forgeflow:implement`**。
 5. **`forgeflow:implement`** — 编排 `forgeflow:coding-with-tdd` 的 vertical slices、持续验证和 `forgeflow:code-review` 的 Standards / Spec 双轴审查。
-6. **`forgeflow:git-commit`** — 用户明确要求后，提炼最小一致性提交。
+6. **`forgeflow:git-commit`** — 用户明确要求后，提炼最小一致性提交。需要准备 PR 时，使用 **`forgeflow:pr`** 编写最终行为、验证证据与影响说明；创建或更新 PR 仍以当前授权为准。
 7. **`forgeflow:release`** — 发布前验收、版本说明、rollback plan、发布后检查。
 8. **`forgeflow:operate`** — 上线后的 observability、runbook、incident intake。
 9. **`forgeflow:feedback-to-roadmap`** — 把反馈、数据和复盘整理成下一轮 roadmap，回到第 1 步。
@@ -50,6 +52,8 @@ disable-model-invocation: true
 - **东西坏了** → **`forgeflow:diagnose-lite`**。最小复现、假设、验证、修复、再验证。修复涉及公共 Interface 或长期决策时交给 `forgeflow:decision-forge`；复盘发现缺少锁住 bug 的接缝时交给 `forgeflow:architecture`。
 
 - **巨大而多雾的工程——greenfield 项目或一个 session 装不下的大特性** → **`forgeflow:wayfinder`**。当从这里到目的地的路还看不见时，它在 issue tracker 上绘制一张调查型 tickets 的共享地图，一次解决一张——产出**决策，不是交付物**——直到迷雾散去、路线清晰。然后并入主路径的 `forgeflow:to-prd`（如果探路后发现工作量很小，直接进 `forgeflow:implement`）。`forgeflow:decision-forge` 收敛的是一个 session 能装下的想法；wayfinder 服务装不下的那种。
+
+实现或诊断结束后，如果要回顾这次 Agent 协作中哪里反复出错、缺少反馈或浪费时间，推荐显式运行 **`forgeflow:retro`**。它依据会话证据改进协作环境，不替代产品反馈或整体仓库健康检查。
 
 ## 代码库健康
 
@@ -74,17 +78,17 @@ disable-model-invocation: true
 
 完全在主路径之外。
 
-- **`forgeflow:prototype`** — 回答一个设计问题的一次性小程序：这个状态模型成立吗，或这个 UI 该长什么样。从第一天起就是一次性的——留下答案，代码进一次性分支。
+- **`forgeflow:prototype`** — 回答一个设计问题的一次性小程序：这个状态模型成立吗，或这个 UI 该长什么样。默认交付本地原型、场景证据和结论；生产集成进入已授权的实现任务，Git 归档按明确任务范围执行。
 - **`forgeflow:research`** — 把阅读功课委派给**后台 agent**：针对**一手来源**调研问题，在仓库留下带引用的 markdown 文件。它读的时候你继续干活。产出的文件是带*进*主路径 `forgeflow:decision-forge` 的输入——调研喂养思考，不替代思考。
 - **`forgeflow:wizard`** — 只在 Agent 已做完可代办工作、流程仍剩登录、MFA、凭据揭示、人工审批或最终切换时，生成交给人运行的安全交互式 Bash 向导。它不代替人运行阻塞脚本，也不接管 Agent 本可直接完成的步骤。
 - **`forgeflow:resolving-merge-conflicts`** — 解决进行中的 git merge/rebase 冲突，基于一手来源理解双方意图。
-- **`forgeflow:terse-communication`** — 中英双语极简沟通模式，适合 debug / 设计 / 审查 / 架构决策场景。
+- **`forgeflow:terse-communication`** — 中英双语极简沟通；用户没看懂时补上下文、换说法，而不只是缩短文字。
 - **`forgeflow:writing-for-agents`** — 在非 ForgeFlow 源仓库中创建、审查或精简 AGENTS.md、CLAUDE.md、通用 Skill 内容/元数据和它们指向的参考文档；控制 pointer、两类 load 和完成条件。
 - **`forgeflow:personal-skill-builder`** — 只在 ForgeFlow 源仓库中创建、编辑、审查或精简完整 Skill 能力包，并闭环注册、发行和验证。
 
 ## 前置条件
 
-**`forgeflow:setup-forgeflow`** — 在第一次跑工程流程之前运行，配置其他 skills 假定存在的 issue tracker、triage label 词汇和领域文档布局。自定义 issue tracker 也支持。
+**`forgeflow:setup-forgeflow`** — 首次运行工程流程前初始化 issue tracker、triage label 词汇和领域文档布局；插件更新后或发现协议冲突时，也用它升级已有配置。升级沿用自定义路径和映射，不重做首次配置问卷。
 
 ## 输出契约
 

@@ -5,7 +5,7 @@ description: >
   用于个人项目的 0-1 价值判断，也适用于企业内部需求进入开发前的轻量发现阶段。
 ---
 
-# Discovery
+# 需求探索
 
 Discovery 用于回答一个更早的问题：这个想法是否值得进入 PRD 和开发。
 
@@ -63,6 +63,11 @@ Discovery 用于回答一个更早的问题：这个想法是否值得进入 PRD
 ```markdown
 ## Discovery Brief
 
+Feature ID:
+Scope:
+Updated:
+Sources:
+
 Problem:
 
 Target users:
@@ -83,11 +88,13 @@ Next step:
 
 ## 交接规则
 
-Discovery Brief 保存到 `docs/generated/discovery.md`。
+Discovery Brief 按需求保存，优先沿用项目现有产物位置，否则使用 `.scratch/<feature-slug>/DISCOVERY.md`。记录稳定的 Feature ID、范围、更新时间和证据来源；同一需求迭代沿用 ID，不同需求不得覆盖原文件。写入前核对已有普通文件的归属，不跟随符号链接写入；路径冲突时选择新位置并更新引用。
 
-- `go` → `forgeflow:to-prd` 会读取该文件，将已确认事实直接带入 PRD，不重新收集。
-- `learn-more` → 补充验证后更新 `docs/generated/discovery.md`，再进入 PRD。
-- `no-go` → 记录原因到文件，不进入开发。
+- `go` → 交给 `forgeflow:to-prd` 明确的文件引用；仅将适用于当前需求的已确认事实直接带入，保留假设与未知的标记。
+- `learn-more` → 在该需求的文件中补充验证，未解决的关键假设仍为 blocker。
+- `no-go` → 记录原因，不直接进入开发。用户明确改变方向时记录新依据和决定，不能静默改成 go。
+
+兼容旧 `docs/generated/discovery.md`，但读取前同样核对需求、范围和 Decision；不能仅凭文件存在或名称相似就认定适用，也不自动迁移或覆盖旧证据。
 
 ## 禁止行为
 

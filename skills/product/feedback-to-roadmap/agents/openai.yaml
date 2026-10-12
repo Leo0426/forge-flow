@@ -1,3 +1,3 @@
 interface:
-  display_name: "Feedback to Roadmap"
-  short_description: "把发布后的反馈和数据转化为下一轮可验证 roadmap。"
+  display_name: "反馈转路线图"
+  short_description: "将发布后的用户反馈、问题和使用数据转化为下一轮可验证的路线图。"

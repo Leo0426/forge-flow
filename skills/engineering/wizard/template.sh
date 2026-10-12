@@ -61,11 +61,11 @@ die() {
 }
 
 _require_interactive() {
-  [[ -t 0 ]] || die "run this wizard yourself in an interactive terminal"
+  [[ -t 0 ]] || die "请在交互式终端中亲自运行此向导"
 }
 
 _valid_name() {
-  [[ "$1" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || die "invalid variable name: $1"
+  [[ "$1" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || die "变量名无效：$1"
 }
 
 _capture_set() {
@@ -92,7 +92,7 @@ _capture_load() {
       return
     fi
   done
-  die "no captured value named $key"
+  die "尚未采集名为 $key 的值"
 }
 
 _capture_clear_slot() {
@@ -109,8 +109,8 @@ _capture_clear_all() {
 # runtime consent gate; the first write resolves and displays the absolute path.
 configure_env_file() {
   local target="${1:-}" control_re='[[:cntrl:]]'
-  [[ -n "$target" ]] || die "environment file target must not be empty"
-  [[ ! "$target" =~ $control_re ]] || die "environment file target contains control characters"
+  [[ -n "$target" ]] || die "环境文件目标路径不能为空"
+  [[ ! "$target" =~ $control_re ]] || die "环境文件目标路径包含控制字符"
   ENV_FILE="$target"
   _WIZARD_ENV_TARGET_CONFIRMED=false
 }
@@ -118,22 +118,22 @@ configure_env_file() {
 _confirm_env_target() {
   local env_dir env_base resolved_dir control_re='[[:cntrl:]]'
   [[ "$_WIZARD_ENV_TARGET_CONFIRMED" == false ]] || return
-  [[ -n "$ENV_FILE" ]] || die "environment file target must not be empty"
-  [[ ! "$ENV_FILE" =~ $control_re ]] || die "environment file target contains control characters"
-  [[ ! -L "$ENV_FILE" ]] || die "refusing environment file symlink: $ENV_FILE"
-  [[ ! -e "$ENV_FILE" || -f "$ENV_FILE" ]] || die "environment file target is not a regular file: $ENV_FILE"
-  [[ ! -f "$ENV_FILE" || -r "$ENV_FILE" ]] || die "environment file target is not readable: $ENV_FILE"
+  [[ -n "$ENV_FILE" ]] || die "环境文件目标路径不能为空"
+  [[ ! "$ENV_FILE" =~ $control_re ]] || die "环境文件目标路径包含控制字符"
+  [[ ! -L "$ENV_FILE" ]] || die "拒绝写入环境文件符号链接：$ENV_FILE"
+  [[ ! -e "$ENV_FILE" || -f "$ENV_FILE" ]] || die "环境文件目标不是普通文件：$ENV_FILE"
+  [[ ! -f "$ENV_FILE" || -r "$ENV_FILE" ]] || die "环境文件目标不可读：$ENV_FILE"
 
   env_dir=$(dirname -- "$ENV_FILE")
   env_base=$(basename -- "$ENV_FILE")
-  [[ -d "$env_dir" ]] || die "environment file parent directory does not exist: $env_dir"
+  [[ -d "$env_dir" ]] || die "环境文件的父目录不存在：$env_dir"
   resolved_dir=$(CDPATH= cd -- "$env_dir" && pwd -P) || \
-    die "couldn't resolve environment file parent: $env_dir"
+    die "无法解析环境文件的父目录：$env_dir"
   ENV_FILE="$resolved_dir/$env_base"
-  warn "This wizard can update captured keys in the exact file below:"
+  warn "此向导可将采集的配置项写入以下文件："
   say "$ENV_FILE"
-  if ! confirm "Allow environment-file writes to this path for this run?"; then
-    die "environment file target was not approved"
+  if ! confirm "允许本次运行向此路径写入环境配置吗？"; then
+    die "环境文件目标未获批准"
   fi
   _WIZARD_ENV_TARGET_CONFIRMED=true
 }
@@ -142,11 +142,10 @@ _confirm_env_target() {
 # output is not a terminal, so captured diagnostics stay readable.
 _clear() {
   [[ -t 1 ]] || return 0
-  if command -v tput >/dev/null 2>&1; then
-    tput clear
-  else
-    printf '\033[2J\033[3J\033[H'
+  if command -v tput >/dev/null 2>&1 && tput clear 2>/dev/null; then
+    return 0
   fi
+  printf '\033[2J\033[3J\033[H'
 }
 
 # banner "Title" shows the opening frame and enforces human-owned execution.
@@ -154,18 +153,18 @@ banner() {
   _require_interactive
   _clear
   printf '\n%s%s  %s%s\n' "$BOLD" "$BLUE" "$1" "$RESET"
-  printf '%s  %s stages%s\n\n' "$DIM" "$TOTAL_STAGES" "$RESET"
-  printf '%s  You drive the browser and approve every external change.\n' "$DIM"
-  printf '  This wizard only guides the steps and captures values you enter.\n'
-  printf '  Stop at any time with Ctrl-C; safe stages are designed for re-runs.%s\n' "$RESET"
-  pause "Ready to start?"
+  printf '%s  共 %s 个步骤%s\n\n' "$DIM" "$TOTAL_STAGES" "$RESET"
+  printf '%s  请自行操作浏览器，并确认每一项外部变更。\n' "$DIM"
+  printf '  此向导仅提供步骤指引，并采集你输入的值。\n'
+  printf '  可随时按 Ctrl-C 停止；可安全重复的步骤支持重新运行。%s\n' "$RESET"
+  pause "准备好开始了吗？"
 }
 
 # stage "Name" clears the screen, then announces a stage and shows progress.
 stage() {
   _clear
   _STAGE_INDEX=$((_STAGE_INDEX + 1))
-  printf '\n%s%s▸ Stage %s/%s · %s%s\n' \
+  printf '\n%s%s▸ 步骤 %s/%s · %s%s\n' \
     "$BOLD" "$BLUE" "$_STAGE_INDEX" "$TOTAL_STAGES" "$1" "$RESET"
 }
 
@@ -183,19 +182,19 @@ open_url() {
   local https_re='^https://[^/@?#:[:space:]]+(:([0-9]{1,5}))?([/?#][^[:space:]]*)?$'
   local local_http_re='^http://(localhost|127[.]0[.]0[.]1)(:([0-9]{1,5}))?(/[^[:space:]]*)?$'
 
-  [[ ! "$url" =~ $control_re ]] || die "refusing URL containing control characters"
+  [[ ! "$url" =~ $control_re ]] || die "拒绝打开包含控制字符的网址"
   if [[ "$url" =~ $https_re ]]; then
     port="${BASH_REMATCH[2]}"
   elif [[ "$url" =~ $local_http_re ]]; then
     port="${BASH_REMATCH[3]}"
   else
-    die "refusing URL that is neither HTTPS nor strict localhost HTTP: $url"
+    die "拒绝打开非 HTTPS 且非严格限定的本机 HTTP 网址：$url"
   fi
   if [[ -n "$port" ]] && (( 10#$port < 1 || 10#$port > 65535 )); then
-    die "refusing URL with invalid port: $url"
+    die "拒绝打开端口无效的网址：$url"
   fi
 
-  printf '  %s↗ opening%s %s\n' "$GREEN" "$RESET" "$url"
+  printf '  %s↗ 正在打开%s %s\n' "$GREEN" "$RESET" "$url"
   if command -v wslview >/dev/null 2>&1; then
     opener=(wslview)
   elif command -v explorer.exe >/dev/null 2>&1; then
@@ -205,18 +204,18 @@ open_url() {
   elif command -v open >/dev/null 2>&1; then
     opener=(open)
   else
-    warn "couldn't find a browser opener; visit it manually: $url"
+    warn "未找到浏览器启动工具，请手动访问：$url"
     return
   fi
 
   "${opener[@]}" "$url" >/dev/null 2>&1 || \
-    warn "couldn't open a browser; visit it manually: $url"
+    warn "无法打开浏览器，请手动访问：$url"
 }
 
 pause() {
   local unused=""
-  printf '  %s%s%s ' "$DIM" "${1:-Press Enter to continue}" "$RESET"
-  read -r unused || die "interactive input ended"
+  printf '  %s%s%s ' "$DIM" "${1:-按 Enter 继续}" "$RESET"
+  read -r unused || die "交互输入已结束"
 }
 
 # confirm is for reversible actions. Use it in an if statement.
@@ -231,7 +230,7 @@ confirm() {
 confirm_phrase() {
   local prompt="$1" phrase="$2" reply=""
   warn "$prompt"
-  printf '  Type %s%s%s to continue: ' "$BOLD" "$phrase" "$RESET"
+  printf '  请输入 %s%s%s 以继续：' "$BOLD" "$phrase" "$RESET"
   read -r reply || return 1
   [[ "$reply" == "$phrase" ]]
 }
@@ -259,22 +258,23 @@ _existing() {
 # ask stores a required, non-secret value in a private, non-exported capture map.
 ask() {
   local key="$1" prompt="$2" current="" input=""
+  local start=$'\001' end=$'\002' rendered_prompt
   declare +x current input
   _valid_name "$key"
   current=$(_existing "$key" || true)
   while true; do
+    # Mark nonprinting colour sequences so Readline tracks the cursor correctly.
+    rendered_prompt="  $start$BOLD$end$prompt$start$RESET$end "
     if [[ -n "$current" ]]; then
-      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
-    else
-      printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+      rendered_prompt+="$start$DIM$end[按 Enter 保留当前值]$start$RESET$end "
     fi
-    read -r input || die "interactive input ended"
+    read -e -r -p "$rendered_prompt" input || die "交互输入已结束"
     [[ -z "$input" && -n "$current" ]] && input="$current"
     if [[ -n "$input" ]]; then
       _capture_set "$key" "$input"
       return
     fi
-    warn "a value is required"
+    warn "请输入一个值"
   done
 }
 
@@ -287,13 +287,13 @@ ask_secret() {
   current=$(_existing "$key" || true)
   while true; do
     if [[ -n "$current" ]]; then
-      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
+      printf '  %s%s%s %s[按 Enter 保留当前值]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
     else
       printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
     fi
     if ! read -rs input; then
       printf '\n'
-      die "interactive input ended"
+      die "交互输入已结束"
     fi
     printf '\n'
     [[ -z "$input" && -n "$current" ]] && input="$current"
@@ -301,7 +301,7 @@ ask_secret() {
       _capture_set "$key" "$input"
       return
     fi
-    warn "a value is required"
+    warn "请输入一个值"
   done
 }
 
@@ -320,25 +320,25 @@ write_env() {
       existing_value=$(_existing "$key" || true)
     else
       grep_status=$?
-      (( grep_status == 1 )) || die "couldn't inspect $key in $ENV_FILE"
+      (( grep_status == 1 )) || die "无法检查 $ENV_FILE 中的 $key"
     fi
   fi
   _capture_load "$capture_key"
   [[ "$_WIZARD_CAPTURED_VALUE" != *$'\n'* && "$_WIZARD_CAPTURED_VALUE" != *$'\r'* && "$_WIZARD_CAPTURED_VALUE" != *"'"* ]] || \
-    die "$key cannot be represented safely by the generic .env writer"
-  [[ ! -L "$ENV_FILE" ]] || die "refusing to replace symlink: $ENV_FILE"
-  [[ ! -e "$ENV_FILE" || -f "$ENV_FILE" ]] || die "ENV_FILE is not a regular file: $ENV_FILE"
+    die "通用 .env 写入器无法安全表示 $key 的值"
+  [[ ! -L "$ENV_FILE" ]] || die "拒绝替换符号链接：$ENV_FILE"
+  [[ ! -e "$ENV_FILE" || -f "$ENV_FILE" ]] || die "ENV_FILE 不是普通文件：$ENV_FILE"
 
   env_dir=$(dirname -- "$ENV_FILE")
   env_base=$(basename -- "$ENV_FILE")
-  [[ -d "$env_dir" ]] || die "ENV_FILE parent directory does not exist: $env_dir"
+  [[ -d "$env_dir" ]] || die "ENV_FILE 的父目录不存在：$env_dir"
   if [[ "$has_existing" == true && "$existing_value" != "$_WIZARD_CAPTURED_VALUE" ]]; then
     if ! confirm_phrase \
-      "Replacing $key in $ENV_FILE discards its previous local value." \
+      "替换 $ENV_FILE 中的 $key 将丢弃原有本地值。" \
       "REPLACE $key"; then
       _capture_clear_slot
-      SKIPPED+=("$key in $ENV_FILE")
-      warn "left existing $key in $ENV_FILE unchanged"
+      SKIPPED+=("$ENV_FILE 中的 $key")
+      warn "已保留 $ENV_FILE 中 $key 的原值"
       return
     fi
   fi
@@ -351,7 +351,7 @@ write_env() {
       if (( grep_status != 1 )); then
         rm -- "$_WIZARD_TMP"
         _WIZARD_TMP=""
-        die "couldn't copy existing environment file: $ENV_FILE"
+        die "无法复制已有环境文件：$ENV_FILE"
       fi
     fi
   fi
@@ -361,7 +361,7 @@ write_env() {
   mv -- "$_WIZARD_TMP" "$ENV_FILE"
   _WIZARD_TMP=""
   WRITTEN_ENV+=("$key")
-  printf '  %s✓ wrote%s %s → %s\n' "$GREEN" "$RESET" "$key" "$ENV_FILE"
+  printf '  %s✓ 已写入%s %s → %s\n' "$GREEN" "$RESET" "$key" "$ENV_FILE"
 }
 
 _github_repo() {
@@ -391,37 +391,37 @@ set_secret() {
   _valid_name "$name"
   repo=$(_github_repo || true)
   if [[ -z "$repo" ]]; then
-    SKIPPED+=("GitHub secret $name (gh is unavailable, unauthenticated, or outside a repository)")
-    warn "skipped GitHub secret $name: gh is not ready"
+    SKIPPED+=("GitHub 密钥 $name（gh 不可用、未认证或当前不在仓库中）")
+    warn "已跳过 GitHub 密钥 $name：gh 尚未就绪"
     return
   fi
   if ! secret_names=$(gh secret list --repo "$repo" --json name --jq '.[].name' 2>/dev/null); then
-    SKIPPED+=("GitHub secret $name in $repo (could not determine whether it exists)")
-    warn "skipped GitHub secret $name: couldn't verify its current state"
+    SKIPPED+=("$repo 中的 GitHub 密钥 $name（无法确认是否已存在）")
+    warn "已跳过 GitHub 密钥 $name：无法确认当前状态"
     return
   fi
   if grep -Fxq "$name" <<< "$secret_names"; then
     if ! confirm_phrase \
-      "Replacing GitHub secret $name in $repo permanently discards its unreadable old value." \
+      "替换 $repo 中的 GitHub 密钥 $name 会永久丢弃无法回读的旧值。" \
       "REPLACE $name"; then
-      SKIPPED+=("GitHub secret $name in $repo")
-      warn "left existing GitHub secret $name unchanged"
+      SKIPPED+=("$repo 中的 GitHub 密钥 $name")
+      warn "已保留 GitHub 密钥 $name 的原值"
       return
     fi
-  elif ! confirm "Create GitHub Actions secret $name in $repo now?"; then
-    SKIPPED+=("GitHub secret $name in $repo")
-    warn "did not create GitHub secret $name"
+  elif ! confirm "现在在 $repo 中创建 GitHub Actions 密钥 $name 吗？"; then
+    SKIPPED+=("$repo 中的 GitHub 密钥 $name")
+    warn "未创建 GitHub 密钥 $name"
     return
   fi
   _capture_load "$capture_key"
   if printf '%s' "$_WIZARD_CAPTURED_VALUE" | gh secret set "$name" --repo "$repo" >/dev/null; then
     _capture_clear_slot
     WRITTEN_SECRET+=("$name")
-    printf '  %s✓ set%s GitHub secret %s in %s\n' "$GREEN" "$RESET" "$name" "$repo"
+    printf '  %s✓ 已设置%s GitHub 密钥 %s，仓库：%s\n' "$GREEN" "$RESET" "$name" "$repo"
   else
     _capture_clear_slot
-    SKIPPED+=("GitHub secret $name in $repo")
-    warn "couldn't set GitHub secret $name; no value was printed"
+    SKIPPED+=("$repo 中的 GitHub 密钥 $name")
+    warn "无法设置 GitHub 密钥 $name；未输出密钥值"
   fi
 }
 
@@ -432,56 +432,56 @@ set_var() {
   _valid_name "$name"
   repo=$(_github_repo || true)
   if [[ -z "$repo" ]]; then
-    SKIPPED+=("GitHub variable $name (gh is unavailable, unauthenticated, or outside a repository)")
-    warn "skipped GitHub variable $name: gh is not ready"
+    SKIPPED+=("GitHub 变量 $name（gh 不可用、未认证或当前不在仓库中）")
+    warn "已跳过 GitHub 变量 $name：gh 尚未就绪"
     return
   fi
   if ! variable_names=$(gh variable list --repo "$repo" --json name --jq '.[].name' 2>/dev/null); then
-    SKIPPED+=("GitHub variable $name in $repo (could not determine whether it exists)")
-    warn "skipped GitHub variable $name: couldn't verify its current state"
+    SKIPPED+=("$repo 中的 GitHub 变量 $name（无法确认是否已存在）")
+    warn "已跳过 GitHub 变量 $name：无法确认当前状态"
     return
   fi
   if grep -Fxq "$name" <<< "$variable_names"; then
     if ! old_value=$(gh variable get "$name" --repo "$repo" --json value --jq '.value' 2>/dev/null); then
-      SKIPPED+=("GitHub variable $name in $repo (could not read rollback value)")
-      warn "skipped GitHub variable $name: couldn't read its current value"
+      SKIPPED+=("$repo 中的 GitHub 变量 $name（无法读取回滚所需的旧值）")
+      warn "已跳过 GitHub 变量 $name：无法读取当前值"
       return
     fi
-    warn "Replacing GitHub variable $name in $repo changes an existing public value."
-    printf '  Current rollback value: '
+    warn "替换 $repo 中的 GitHub 变量 $name 将改变现有公开值。"
+    printf '  用于回滚的当前值：'
     printf '%q\n' "$old_value"
-    if ! confirm_phrase "Confirm replacement after recording the rollback value above." "REPLACE $name"; then
-      SKIPPED+=("GitHub variable $name in $repo")
-      warn "left existing GitHub variable $name unchanged"
+    if ! confirm_phrase "记录上述回滚值后，请确认替换。" "REPLACE $name"; then
+      SKIPPED+=("$repo 中的 GitHub 变量 $name")
+      warn "已保留 GitHub 变量 $name 的原值"
       return
     fi
-  elif ! confirm "Create GitHub Actions variable $name in $repo now?"; then
-    SKIPPED+=("GitHub variable $name in $repo")
-    warn "did not create GitHub variable $name"
+  elif ! confirm "现在在 $repo 中创建 GitHub Actions 变量 $name 吗？"; then
+    SKIPPED+=("$repo 中的 GitHub 变量 $name")
+    warn "未创建 GitHub 变量 $name"
     return
   fi
   _capture_load "$capture_key"
   if gh variable set "$name" --body "$_WIZARD_CAPTURED_VALUE" --repo "$repo" >/dev/null; then
     _capture_clear_slot
     WRITTEN_VAR+=("$name")
-    printf '  %s✓ set%s GitHub variable %s in %s\n' "$GREEN" "$RESET" "$name" "$repo"
+    printf '  %s✓ 已设置%s GitHub 变量 %s，仓库：%s\n' "$GREEN" "$RESET" "$name" "$repo"
   else
     _capture_clear_slot
-    SKIPPED+=("GitHub variable $name in $repo")
-    warn "couldn't set GitHub variable $name"
+    SKIPPED+=("$repo 中的 GitHub 变量 $name")
+    warn "无法设置 GitHub 变量 $name"
   fi
 }
 
 finish() {
   _capture_clear_all
   _clear
-  printf '\n%s%s  ✓ Wizard complete%s\n' "$BOLD" "$GREEN" "$RESET"
-  (( ${#WRITTEN_ENV[@]} )) && note "wrote ${#WRITTEN_ENV[@]} value(s) to $ENV_FILE: ${WRITTEN_ENV[*]}"
-  (( ${#WRITTEN_SECRET[@]} )) && note "set ${#WRITTEN_SECRET[@]} GitHub secret(s): ${WRITTEN_SECRET[*]}"
-  (( ${#WRITTEN_VAR[@]} )) && note "set ${#WRITTEN_VAR[@]} GitHub variable(s): ${WRITTEN_VAR[*]}"
+  printf '\n%s%s  ✓ 向导已完成%s\n' "$BOLD" "$GREEN" "$RESET"
+  (( ${#WRITTEN_ENV[@]} )) && note "已向 $ENV_FILE 写入 ${#WRITTEN_ENV[@]} 个值：${WRITTEN_ENV[*]}"
+  (( ${#WRITTEN_SECRET[@]} )) && note "已设置 ${#WRITTEN_SECRET[@]} 个 GitHub 密钥：${WRITTEN_SECRET[*]}"
+  (( ${#WRITTEN_VAR[@]} )) && note "已设置 ${#WRITTEN_VAR[@]} 个 GitHub 变量：${WRITTEN_VAR[*]}"
   if (( ${#SKIPPED[@]} )); then
     printf '\n'
-    warn "still to do by hand:"
+    warn "仍需手动完成："
     local item
     for item in "${SKIPPED[@]}"; do
       note "  - $item"
@@ -493,15 +493,20 @@ finish() {
 # ──────────────────────────────────────────────────────────────────────
 # STAGES: author this section. One stage per task the human must perform.
 # Replace the safe placeholder below and set TOTAL_STAGES to the real count.
+# Keep stages inside run_wizard so Bash parses them before the first prompt.
 # ────────────────────────────────────────────────────────────────────────
 
+run_wizard() {
 TOTAL_STAGES=1
 
-banner "Wizard template"
+banner "向导模板"
 
-stage "Replace this placeholder"
-warn "This template contains no real setup steps and changes no project state."
-say "Generate concrete stages before handing this script to a human."
-pause "Press Enter to finish safely."
+stage "替换此占位步骤"
+warn "此模板尚无实际设置步骤，不会修改项目状态。"
+say "请生成具体步骤后，再将此脚本交给用户。"
+pause "按 Enter 安全结束。"
 
 finish
+}
+
+run_wizard "$@"; exit

@@ -5,9 +5,11 @@ description: >
   当凭据录入、第三方控制台配置、一次性迁移或切换仍需人工操作时使用；Agent 能直接完成的步骤不要调用。
 ---
 
-# Wizard
+# 人工操作向导
 
-Wizard 把“必须由人点击、粘贴、授权或做最终确认”的流程生成一个可审查的 Bash 向导。它可以被 Agent 主动发现，但只有在 Agent 已经做完可代办工作、剩下真正的人工边界时才应使用。
+本 Skill 把“必须由人点击、粘贴、授权或做最终确认”的流程生成一个可审查的 Bash 向导。它可以被 Agent 主动发现，但只有在 Agent 已经做完可代办工作、剩下真正的人工边界时才应使用。
+
+默认使用中文编写步骤标题、说明和提示；用户另有语言要求时按其要求编写具体步骤。函数名、变量名、`STAGES` 标记及 `REPLACE` 确认短语保持原样。
 
 输出是一份交给人运行的脚本，不是 Agent 的自动化执行计划。使用 [template.sh](template.sh) 作为固定库；只编写 `STAGES` 标记之后的具体步骤，不手改标记之前的安全边界。
 
@@ -55,6 +57,7 @@ Wizard 把“必须由人点击、粘贴、授权或做最终确认”的流程�
 把 `template.sh` 复制到用户确认的目标路径，保持 `STAGES` 标记之前的库完全不变，然后用依赖顺序的具体 stages 替换占位 stage。写入前对目标做不跟随符号链接的 `lstat` 等价检查：符号链接或非普通文件直接停止；已有普通文件默认不覆盖，只能在用户明确选择该路径并确认替换后继续。
 
 - `TOTAL_STAGES` 与实际 `stage` 数量一致，每个 stage 只聚焦一项人工任务。
+- 所有步骤保留在模板的 `run_wizard` 函数内，末行保留 `run_wizard "$@"; exit`；首次提示前先解析整个函数，避免执行中编辑脚本导致后续步骤被错读。
 - 默认环境文件是 `.env`。如果需要写入环境文件，在 `banner` 前用 author-written literal 调用 `configure_env_file ".env"` 或 `configure_env_file "<confirmed-path>"`，显式固定第 2 步确认的目标；不从环境变量、用户输入或未解析占位符推导路径。首次 `write_env` 会显示解析后的绝对路径并要求人确认。
 - 先 `open_url`，再给出 `step`，最后用 `ask CAPTURE_KEY` 或 `ask_secret CAPTURE_KEY` 收集值。URL 不得携带 token、凭据或密钥查询参数。
 - 捕获值只存在模板的非导出内部槽中，不会生成同名 shell 变量。使用 `write_env DEST_KEY [CAPTURE_KEY]`、`set_secret DEST_NAME [CAPTURE_KEY]` 或 `set_var DEST_NAME [CAPTURE_KEY]` 取值；省略第二参时捕获名与目的名相同。不要读取或展开 `$CAPTURE_KEY`。

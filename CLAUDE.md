@@ -53,7 +53,7 @@ description: <一句话描述>
 
 ```bash
 python3 tools/build_plugins.py
-python3 tools/check_skills.py
+python3 tools/verify.py
 ```
 
 ## Agent 运行时

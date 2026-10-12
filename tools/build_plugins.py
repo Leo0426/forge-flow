@@ -16,11 +16,13 @@ Output:
 import json
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 from plugin_content import codex_markdown
+from plugin_entries import check_plugin_entries
 
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
 BUILD_DIR = ROOT / "build" / "plugins"
 CODEX_PLUGIN_DIR = ROOT / "plugins" / "forgeflow"
@@ -42,24 +44,30 @@ def load_plugin_config() -> dict:
 
 
 def resolve_skill_dirs(config: dict) -> list[Path]:
+    paths = config.get("skills")
+    if not isinstance(paths, list) or not paths:
+        sys.exit("error: skills must be a nonempty list")
     dirs = []
-    missing = []
-    for skill_path in config["skills"]:
+    names = set()
+    for skill_path in paths:
+        if not isinstance(skill_path, str):
+            sys.exit("error: skill paths must be strings")
         resolved = (ROOT / skill_path).resolve()
-        if not resolved.is_dir():
-            missing.append(resolved)
-            continue
+        if not resolved.is_relative_to(ROOT / "skills"):
+            sys.exit(f"error: skill path outside skills/: {skill_path}")
+        if len(resolved.relative_to(ROOT / "skills").parts) != 2:
+            sys.exit(f"error: expected skills/<bucket>/<name>: {skill_path}")
+        if resolved.name in names:
+            sys.exit(f"error: duplicate skill names cannot be flattened: {resolved.name}")
+        names.add(resolved.name)
+        for required in ("SKILL.md", "agents/openai.yaml"):
+            if not (resolved / required).is_file():
+                sys.exit(f"error: required skill file missing: {skill_path}/{required}")
         dirs.append(resolved)
-    if missing:
-        formatted = "\n".join(f"  - {path}" for path in missing)
-        sys.exit(f"error: configured skill directories not found:\n{formatted}")
     return dirs
 
 
-def build_claude_code(config: dict, skill_dirs: list[Path]) -> Path:
-    out = BUILD_DIR / "claude-code" / "forgeflow"
-    if out.exists():
-        shutil.rmtree(out)
+def build_claude_code(config: dict, skill_dirs: list[Path], out: Path) -> Path:
     out.mkdir(parents=True)
 
     # Copy each skill directory, preserving bucket/skill structure relative to skills/
@@ -87,14 +95,7 @@ def build_claude_code(config: dict, skill_dirs: list[Path]) -> Path:
 
 def build_codex_plugin(config: dict, skill_dirs: list[Path], plugin_dir: Path) -> None:
     """Build a self-contained Codex plugin with one skill per direct child."""
-    if plugin_dir.exists():
-        shutil.rmtree(plugin_dir)
     plugin_dir.mkdir(parents=True)
-
-    skill_names = [skill_dir.name for skill_dir in skill_dirs]
-    duplicates = sorted({name for name in skill_names if skill_names.count(name) > 1})
-    if duplicates:
-        sys.exit(f"error: duplicate skill names cannot be flattened: {', '.join(duplicates)}")
 
     for skill_dir in skill_dirs:
         dest = plugin_dir / "skills" / skill_dir.name
@@ -171,36 +172,85 @@ def write_codex_marketplace(path: Path, name: str, display_name: str) -> None:
         f.write("\n")
 
 
-def build_codex(config: dict, skill_dirs: list[Path]) -> tuple[Path, Path]:
+def build_codex(config: dict, skill_dirs: list[Path], staging: Path) -> tuple[Path, Path]:
     """Build the committed online package and an isolated local marketplace."""
-    build_codex_plugin(config, skill_dirs, CODEX_PLUGIN_DIR)
-    write_codex_marketplace(CODEX_MARKETPLACE_JSON, "forgeflow", "ForgeFlow")
+    package = staging / "plugins" / "forgeflow"
+    build_codex_plugin(config, skill_dirs, package)
+    write_codex_marketplace(staging / ".agents/plugins/marketplace.json", "forgeflow", "ForgeFlow")
 
-    marketplace_root = BUILD_DIR / "codex"
+    marketplace_root = staging / "build/plugins/codex"
     local_plugin_dir = marketplace_root / "plugins" / "forgeflow"
-    if marketplace_root.exists():
-        shutil.rmtree(marketplace_root)
     local_plugin_dir.parent.mkdir(parents=True)
-    shutil.copytree(CODEX_PLUGIN_DIR, local_plugin_dir)
+    shutil.copytree(package, local_plugin_dir)
     write_codex_marketplace(
         marketplace_root / ".agents" / "plugins" / "marketplace.json",
         "forgeflow-local",
         "ForgeFlow Local",
     )
 
-    return marketplace_root, CODEX_PLUGIN_DIR
+    return marketplace_root, package
+
+
+def publish_outputs(outputs: list[tuple[Path, Path]], backup_root: Path) -> None:
+    """Swap completed outputs; restore earlier outputs on a normal rename failure."""
+    for _, destination in outputs:
+        if destination.is_symlink():
+            raise ValueError(f"output must not be a symlink: {destination}")
+    backup_root.mkdir()
+    moved = []
+    try:
+        for index, (staged, destination) in enumerate(outputs):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            backup = backup_root / str(index)
+            if destination.exists():
+                destination.rename(backup)
+            moved.append((staged, destination, backup))
+            staged.rename(destination)
+    except (OSError, ValueError):
+        for staged, destination, backup in reversed(moved):
+            if not staged.exists() and destination.exists():
+                destination.rename(staged)
+            if backup.exists():
+                backup.rename(destination)
+        raise
 
 
 def main():
     config = load_plugin_config()
     skill_dirs = resolve_skill_dirs(config)
 
-    if not skill_dirs:
-        print("error: no valid skill directories found", file=sys.stderr)
-        sys.exit(1)
-
-    cc_out = build_claude_code(config, skill_dirs)
-    codex_marketplace, codex_plugin = build_codex(config, skill_dirs)
+    cc_out = BUILD_DIR / "claude-code" / "forgeflow"
+    codex_marketplace, codex_plugin = BUILD_DIR / "codex", CODEX_PLUGIN_DIR
+    staging = Path(tempfile.mkdtemp(prefix=".forgeflow-build-", dir=ROOT))
+    published = False
+    try:
+        staged_claude = build_claude_code(config, skill_dirs, staging / "build/plugins/claude-code/forgeflow")
+        staged_market, staged_plugin = build_codex(config, skill_dirs, staging)
+        # Validate discovery paths in the complete staged bundle before replacing outputs.
+        staged_config = staging / ".claude-plugin"
+        staged_config.mkdir()
+        shutil.copy2(PLUGIN_JSON, staged_config / "plugin.json")
+        shutil.copy2(ROOT / ".claude-plugin/marketplace.json", staged_config / "marketplace.json")
+        errors = []
+        check_plugin_entries(staging, errors, source_root=ROOT)
+        check_plugin_entries(staged_market, errors, codex_only=True, marketplace_name="forgeflow-local")
+        staged_manifest = json.loads((staged_claude / ".claude-plugin/plugin.json").read_text())
+        if staged_manifest != config:
+            errors.append("generated Claude manifest differs from source")
+        if errors:
+            sys.exit("error: generated plugin entries invalid: " + "; ".join(errors))
+        publish_outputs([
+            (staged_claude, cc_out), (staged_market, codex_marketplace),
+            (staged_plugin, codex_plugin),
+            (staging / ".agents/plugins/marketplace.json", CODEX_MARKETPLACE_JSON),
+        ], staging / "backups")
+        published = True
+    finally:
+        backup = staging / "backups"
+        if not published and backup.exists() and any(backup.iterdir()):
+            print(f"build recovery files retained at: {staging}", file=sys.stderr)
+        else:
+            shutil.rmtree(staging)
 
     print(f"built {len(skill_dirs)} skills")
     print(f"  claude-code : {cc_out.relative_to(ROOT)}")

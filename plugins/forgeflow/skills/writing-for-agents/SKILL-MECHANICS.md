@@ -34,7 +34,7 @@ Invocation mode 只决定谁可以发起 Skill，不是副作用权限。任何�
 
 ```yaml
 interface:
-  display_name: "Human Readable Name"
+  display_name: "面向用户的技能名称"
   short_description: "创建或修改一个 Agent Skill，并说明它的核心结果与适用边界。"
 ```
 

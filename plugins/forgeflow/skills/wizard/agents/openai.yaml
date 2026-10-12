@@ -1,3 +1,3 @@
 interface:
-  display_name: "Wizard"
+  display_name: "人工操作向导"
   short_description: "为仅剩人工步骤的流程生成需人工执行的安全交互式 Bash 向导"

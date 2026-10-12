@@ -13,3 +13,4 @@
 - [`research/`](research/SKILL.md)：委派后台 agent 针对一手来源调研问题，把结论沉淀为带引用的 markdown 文件。
 - [`prototype/`](prototype/SKILL.md)：构建一次性原型回答设计问题——逻辑问题用交互式终端状态机，UI 问题用多变体切换页面。
 - [`wizard/`](wizard/SKILL.md)：为凭据录入、第三方控制台配置和一次性切换中只能由人完成的剩余步骤生成安全交互式 Bash 向导。
+- [`pr/`](pr/SKILL.md)：根据最终 diff 编写 PR 标题与正文，呈现行为、验证证据、影响和回滚条件。

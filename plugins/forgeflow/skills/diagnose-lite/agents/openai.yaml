@@ -1,3 +1,3 @@
 interface:
-  display_name: "Diagnose Lite"
+  display_name: "轻量问题诊断"
   short_description: "用最小复现、可证伪假设和回归验证定位并修复代码问题。"

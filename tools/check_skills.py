@@ -4,6 +4,9 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
+
+from plugin_entries import check_plugin_entries
 
 from release import (
     check_codex_skill_package,
@@ -16,10 +19,12 @@ from release import (
 
 def main() -> None:
     errors: list[str] = []
-    check_registrations(errors)
-    check_versions(errors)
-    check_third_party_notices(errors)
-    check_codex_skill_package(errors)
+    check_plugin_entries(Path(__file__).resolve().parent.parent, errors)
+    if not errors:
+        check_registrations(errors)
+        check_versions(errors)
+        check_third_party_notices(errors)
+        check_codex_skill_package(errors)
     if errors:
         for error in errors:
             print(f"  ✗ {error}", file=sys.stderr)

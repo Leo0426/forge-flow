@@ -6,7 +6,7 @@ description: >
 disable-model-invocation: true
 ---
 
-# Big Picture
+# 代码全景
 
 我不熟悉这段代码。上升一层抽象。用项目的领域词汇，给我绘制相关模块和调用者的地图。
 

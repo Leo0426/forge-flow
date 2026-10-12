@@ -1,5 +1,5 @@
 interface:
-  display_name: "Setup ForgeFlow"
-  short_description: "为 Claude Code 与 Codex 配置仓库运行时。"
+  display_name: "配置 ForgeFlow"
+  short_description: "为 Claude Code 与 Codex 初始化或升级仓库运行时协议，保留已有定制。"
 policy:
   allow_implicit_invocation: false

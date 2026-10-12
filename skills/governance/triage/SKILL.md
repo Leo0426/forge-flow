@@ -6,7 +6,7 @@ description: >
 disable-model-invocation: true
 ---
 
-# Triage
+# 任务分诊
 
 在项目 issue tracker 上，通过一个小型分诊角色状态机推进 issues。
 
@@ -35,11 +35,11 @@ disable-model-invocation: true
 - `needs-triage` — 维护者需要评估
 - `needs-info` — 等待报告者补充信息
 - `ready-for-agent` — 已完全明确，AFK agent 可直接领取
-- `ready-for-human` — 需要人类实现
+- `ready-for-human` — 下一步需要人工参与，Agent 不得独立完成
 - `wontfix` — 不会处理
 - `resolved` — 正常处理完毕
 
-对于 PR，同样的状态针对附带的代码解读：`ready-for-agent` 表示已附上 brief、agent 应对 diff 执行下一步；`ready-for-human` 表示可以由人类合并。
+对于 PR，同样的状态针对附带的代码解读：`ready-for-agent` 表示已附上 brief、agent 应对 diff 执行下一步；`ready-for-human` 表示下一步需要人工参与；brief 必须说明待做动作及验收条件。等待人工合并只是检查与审查均已通过的一种情况，不能仅凭这个状态推导可合并。
 
 每个已分诊的 issue 应恰好携带一个类别角色和一个状态角色。如果状态角色冲突，先标记并询问维护者，再做任何其他事。
 
@@ -55,6 +55,8 @@ disable-model-invocation: true
 - "看一下 #42"（issue 或 PR）
 - "把 #42 移到 ready-for-agent"
 - "有哪些 agent 可以领的活？"
+
+地图和带 `wayfinder:` 类型标签的决策 tickets 由 `forgeflow:wayfinder` 管理，发现队列先排除这些条目。用户点名它们时说明其类型并提示显式使用 Wayfinder，不套用普通实现 issue 的类别要求或 agent brief；本地 `Status:` 字段不改变这一分流。
 
 ## 展示需要关注的内容
 

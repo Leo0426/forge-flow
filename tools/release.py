@@ -14,7 +14,7 @@ Steps:
   1. preflight  - clean working tree; skill registrations and cross-harness
                   invocation metadata are consistent
   2. bump       - update version in .claude-plugin/plugin.json and marketplace.json
-  3. changelog  - prepend a section to CHANGELOG.md from commits since last tag
+  3. changelog  - archive Unreleased; fall back to commits since last tag
   4. build      - generate Claude packages and the committed Codex distribution
   5. commit+tag - commit manifests, Codex package and changelog; create tag
 """
@@ -351,7 +351,9 @@ def check_codex_skill_package(errors: list[str]) -> None:
 # ---------- version ----------
 
 def next_version(current: str, bump: str) -> str:
-    if re.fullmatch(r"\d+\.\d+\.\d+", bump):
+    if re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", bump):
+        if tuple(map(int, bump.split("."))) <= tuple(map(int, current.split("."))):
+            sys.exit(f"error: target version {bump} must be greater than {current}")
         return bump
     major, minor, patch = (int(x) for x in current.split("."))
     if bump == "major":
@@ -361,6 +363,17 @@ def next_version(current: str, bump: str) -> str:
     if bump == "patch":
         return f"{major}.{minor}.{patch + 1}"
     sys.exit(f"error: bump must be major/minor/patch or X.Y.Z, got '{bump}'")
+
+
+def check_target_tag(version: str, errors: list[str]) -> None:
+    result = subprocess.run(
+        ["git", "show-ref", "--verify", "--quiet", f"refs/tags/v{version}"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    if result.returncode == 0:
+        errors.append(f"target tag v{version} already exists")
+    elif result.returncode != 1:
+        errors.append(f"cannot check target tag v{version}: {result.stderr.strip()}")
 
 
 def write_version(version: str) -> None:
@@ -382,17 +395,20 @@ def commits_since_last_tag() -> tuple[str | None, list[str]]:
 
 def prepend_changelog(version: str, subjects: list[str]) -> None:
     today = datetime.date.today().isoformat()
-    lines = [f"## v{version} — {today}", ""]
-    lines += [f"- {s}" for s in subjects] or ["- （无记录的变更）"]
-    section = "\n".join(lines) + "\n"
-
-    if CHANGELOG.exists():
-        body = CHANGELOG.read_text()
-        # insert after the "# Changelog" heading, before the first version section
-        head, sep, rest = body.partition("\n## ")
-        new = head.rstrip() + "\n\n" + section + ("\n## " + rest if sep else "")
-    else:
-        new = "# Changelog\n\n" + section
+    body = CHANGELOG.read_text() if CHANGELOG.exists() else "# Changelog\n"
+    # Only a level-two Unreleased section is consumed; nested headings survive.
+    unreleased = re.search(r"^## Unreleased[ \t]*$", body, re.MULTILINE)
+    notes = ""
+    if unreleased:
+        following = re.search(r"^## ", body[unreleased.end():], re.MULTILINE)
+        end = unreleased.end() + following.start() if following else len(body)
+        notes = body[unreleased.end():end].strip()
+        body = body[:unreleased.start()] + body[end:]
+    if not notes:
+        notes = "\n".join(f"- {s}" for s in subjects) or "- （无记录的变更）"
+    section = f"## v{version} — {today}\n\n{notes}\n"
+    head, sep, rest = body.partition("\n## ")
+    new = head.rstrip() + "\n\n" + section + ("\n## " + rest if sep else "")
     CHANGELOG.write_text(new)
 
 
@@ -407,20 +423,23 @@ def main() -> None:
 
     errors: list[str] = []
     check_clean_tree(errors)
-    check_registrations(errors)
-    check_versions(errors)
-    check_third_party_notices(errors)
-    check_codex_skill_package(errors)
+    if errors:
+        fail(errors)
+    verification = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "verify.py")], cwd=ROOT
+    )
+    if verification.returncode != 0:
+        fail(["verification failed — no release files changed"])
+    current = json.loads(PLUGIN_JSON.read_text())["version"]
+    version = next_version(current, args.bump)
+    check_target_tag(version, errors)
     if errors:
         fail(errors)
     print("preflight OK")
-
-    current = json.loads(PLUGIN_JSON.read_text())["version"]
-    version = next_version(current, args.bump)
     last_tag, subjects = commits_since_last_tag()
 
     print(f"version   : {current} -> {version}")
-    print(f"changelog : {len(subjects)} commits since {last_tag or 'repo start'}")
+    print(f"changelog : archive nonempty Unreleased, otherwise {len(subjects)} commits since {last_tag or 'repo start'}")
 
     if args.dry_run:
         for s in subjects:

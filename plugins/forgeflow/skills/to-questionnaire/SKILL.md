@@ -3,7 +3,7 @@ name: to-questionnaire
 description: 把自己无法回答的决策问题整理成一份交给单一知情人的异步问卷。
 ---
 
-# To Questionnaire
+# 生成问卷
 
 把决策中的知识缺口变成一份可直接交给一位知情人的 Markdown 问卷。这个 Skill 只生成 artifact，不代替用户发送，也不假装替收件人回答。
 

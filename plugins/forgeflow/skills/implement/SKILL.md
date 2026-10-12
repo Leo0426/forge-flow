@@ -5,7 +5,7 @@ description: >
   vertical slices、持续验证并在交付前完成 code review；只由用户显式启动。
 ---
 
-# Implement
+# 任务实现
 
 把已经明确的工程输入推进成经过验证、可以交付的代码。这个 skill 负责编排实现，不重新做 Discovery，也不替代 `forgeflow:coding-with-tdd`、`forgeflow:code-review` 或 `forgeflow:git-commit` 各自的判断。
 
@@ -32,6 +32,10 @@ description: >
 ## 使用流程
 
 ### 1. 锁定范围和基线
+
+用户传入 ticket 路径、编号或 URL 时，先按仓库 tracker 约定读取正文、验收标准和依赖，并回显标题及稳定引用。对于分诊过的工单，还要读取相关评论中的有效 Agent Brief 与其后的维护者修订，记录具体评论或本地章节引用；原正文只作背景，不能覆盖已确认的 brief。多个 brief 不能简单按时间取最后一条，须核对是否被维护者确认、修订或替代；与当前用户指令或其他来源冲突时先明确本轮范围。没有 brief 但 PRD、任务或当前指令已足够清晰时，不强制补造。
+
+本地编号在多个功能目录中重名、或外部引用存在歧义时，只澄清目标；读取失败时报告缺失输入，不根据编号猜测任务。带 `wayfinder:` 标签的条目属于探路输入，提示用户显式运行 `forgeflow:wayfinder`，不能仅凭 `ready-for-agent` 将决策当成实现工作。
 
 读取实现所依赖的输入、`CONTEXT.md`、相关 ADR、仓库规则和受影响代码。开始修改前记录：
 
@@ -61,13 +65,17 @@ description: >
 
 ### 3. 实现 ready slices
 
-对 ready frontier 上的每个切片使用 `forgeflow:coding-with-tdd`：
+输入来自 tracker 时，领取每张工单前回读实际状态、依赖和认领人，按配置映射还原 role。只有未被其他执行者认领、处于 `ready-for-agent` 且依赖已满足的工单才能开始；用户已明确调整状态或参与方式时遵循该指令并记录。已由本轮执行者认领的工单可继续，不覆盖他人认领。纯 PRD 或对话输入无需为此创建工单。
+
+本地工单在 `Assignee:` 写入可识别的当前执行者/会话标识后立即回读；并发工作时使用仓库已有锁或条件写入机制，没有可靠互斥机制时，只有确认存在单一调度者才能串行领取；无法确认时记录 blocker，不把“写入后回读”当作原子锁。外部 tracker 通过已配置、已授权的操作认领并回读；无法确认所有权时记录 blocker，不启动竞争实现。
+
+首次进入实现时，通过当前 runtime 的 Skill 加载机制实际读取 `forgeflow:coding-with-tdd`；没有专用加载工具时读取其 `SKILL.md` 和相关参考，不用记忆或摘要代替。对 ready frontier 上的每个切片执行：
 
 1. RED：用失败测试或等价可观察检查证明行为尚未实现。
 2. GREEN：写最少代码让当前行为成立。
 3. REFACTOR：保持 GREEN，降低重复、泄漏和认知成本。
 
-每完成一个切片就更新执行图，只解锁依赖已经满足的工作。新发现若只影响当前切片，采用最小合理处理；若改变既定范围或长期契约，暂停并报告，而不是悄悄扩张任务。
+每完成一个内部切片就更新本轮执行图。跨工单依赖以 tracker 的完成状态为准：先对当前工单执行第 4、5 步适用验证和审查，再按第 6 步回写并回读完成状态，之后才领取依赖它的下一张工单；不能等所有工单结束后才回写，或只凭对话中的 completed 解锁。全部工单完成后仍执行整体门禁和最终双轴审查。新发现若只影响当前切片，采用最小合理处理；若改变既定范围或长期契约，暂停并报告，而不是悄悄扩张任务。
 
 正常完成条件：所有范围内切片均已达到各自验收标准。
 
@@ -88,7 +96,7 @@ Blocked exit：如果 ready frontier 已空且剩余工作只能由缺失授权�
 
 ### 5. 双轴审查
 
-实现和验证完成后使用 `forgeflow:code-review`。Blocked exit 若已有代码变更，也审查 partial diff，重点确认它不会伪装成完整实现、不会破坏既有行为，并准确标出剩余 Spec 缺口；没有 diff 时标记审查不适用及原因。
+实现和验证完成后，通过当前 runtime 实际加载并执行 `forgeflow:code-review`。Blocked exit 若已有代码变更，也审查 partial diff，重点确认它不会伪装成完整实现、不会破坏既有行为，并准确标出剩余 Spec 缺口；没有 diff 时标记审查不适用及原因。
 
 - Standards 轴检查正确性、仓库规则、CONTEXT/ADR 和结构质量。
 - Spec 轴检查遗漏、部分实现、错误实现和范围蔓延。
@@ -97,11 +105,19 @@ Blocked exit：如果 ready frontier 已空且剩余工作只能由缺失授权�
 
 正常完成条件：两个审查轴都有结论，blocking findings 为零。Blocked exit 完成条件：partial diff 的 blocking findings 已修复或明确归属于同一个 blocker，未完成的 Spec 项全部列出。
 
-### 6. 交付
+### 6. 回写工单并交付
+
+输入来自 tracker 时，逐票处理生命周期：
+
+- **完成**：该工单全部验收标准、适用验证与双轴审查通过后，追加完成证据（行为、实际命令及结果、相关产物路径），按 tracker 的完结约定更新状态并回读。本地将 `Status:` 置为 `resolved` 的实际映射值，只更新本轮拥有的认领字段；完成后清空本轮 `Assignee:`。回读应确认状态、证据和依赖关系未被并发修改，成功后重新查询后继 frontier。
+- **外部完结**：仅在已授权范围内更新或关闭。以 PR 合并为完结条件的 tracker 在合并前保持开放，记录“实现及验证完成，等待合并”；没有关闭权限、回写失败或回读不一致时，报告 pending tracker update，不宣称 tracker 已完成，也不自动解锁后继工单。使用已存在的 PR 或证据引用，此步骤不隐含创建 commit、branch、PR 或合并的授权。
+- **Partial / blocked**：追加已完成范围、未满足的验收和 blocker，不写 `resolved`；保持原状态，除非已有配置或用户指令要求转换。结束会话时释放本轮认领并记录恢复入口，保留他人的认领；仍在运行的本轮 worker 不提前释放。纯 PRD / 对话输入仅交付报告，tracker 回写标为不适用。
+
+每次修改前回读工单，保留已有正文、评论和他人字段。若最终整体检查推翻了已完成工单的结论，纠正本轮写入的完成记录并暂停相关后继；外部无权纠正时明确标出不一致和待处理动作。
 
 交付时说明完成范围、关键实现、验证结果、审查结果、剩余风险和工作区状态。如果用户还需要提交，提示他们按当前 runtime 显式运行 Git Commit Skill：Claude Code 使用 `/forgeflow:git-commit`，Codex 使用 `$forgeflow:git-commit`（或从 `/skills` 选择）；工作区默认保留供用户审阅。
 
-完成条件：摘要能区分 completed、blocked 和 remaining；每条验证和审查结论都有状态；本轮文件与保留的既有改动可分辨；commit 明确记录为未执行。
+完成条件：摘要能区分 completed、blocked 和 remaining；每条验证和审查结论都有状态；本轮文件与保留的既有改动可分辨；工单回写明确为已确认、待回写、等待合并或不适用；commit 明确记录为未执行。
 
 ## 输出格式
 
@@ -112,6 +128,10 @@ Blocked exit：如果 ready frontier 已空且剩余工作只能由缺失授权�
 执行图：
 - completed: ...
 - blocked / remaining: ...
+
+工单回写：
+- <稳定引用>: 已确认 resolved / pending tracker update / 等待合并 / partial / 不适用
+- 认领：<已释放 / 本轮仍在运行 / 他人所有权保持>
 
 关键变更：
 - ...

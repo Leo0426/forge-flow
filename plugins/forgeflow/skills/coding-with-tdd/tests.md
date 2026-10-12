@@ -59,3 +59,18 @@ test("createUser makes user retrievable", async () => {
   expect(retrieved.name).toBe("Alice");
 });
 ```
+
+## 独立的期望值
+
+期望值要能揭示实现错误，不能让测试与实现共享同一个错误来源。对于汇总金额的例子：
+
+```typescript
+// 坏：把生产实现的求和算法再写一遍，无法发现两处共有的错误
+const expected = items.reduce((sum, item) => sum + item.price, 0);
+expect(total(items)).toBe(expected);
+
+// 好：根据明确的业务例子，独立给出已知结果
+expect(total([{ price: 10 }, { price: 5 }])).toBe(15);
+```
+
+复杂结果可来自独立验算的 fixture 或可信参考数据，并注明来源。属性测试可检查顺序无关、守恒等领域约束；允许计算测试关系，但不能用被测函数生成自己的 oracle。测试失败时先核对业务契约，不直接把 actual 复制为 expected。

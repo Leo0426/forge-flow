@@ -5,7 +5,7 @@ description: >
   Spec 检查需求遗漏、错误实现和范围蔓延。适用于 PR、分支、WIP 变更或“review since X”。
 ---
 
-# Code Review
+# 代码审查
 
 审查变更本身，而不是泛泛评价整个代码库。Standards 与 Spec 是两个独立 Interface：一个回答“代码是否合格”，另一个回答“是否做对了用户要的事”；任何一轴都不能替另一轴背书。
 
@@ -58,7 +58,7 @@ Untracked 文件先做边界筛选：`.env` / credential 等敏感名字、二�
 
 ### 3. 找到 Standards 来源
 
-读取与 diff 相关的仓库规则：
+先在与 endpoint 对齐的仓库内容中搜索所有规定代码写法的文件，再按路径与适用范围筛选。存在的 `CODING_STANDARDS.md` 和 `CONTRIBUTING.md` 必须列入来源清单，不能只读根级 Agent 指令；嵌套规则按受影响路径取用。读取与 diff 相关的仓库规则：
 
 - `AGENTS.md`、`CLAUDE.md`、`CONTRIBUTING.md`、coding standards。
 - `CONTEXT.md` 中的领域术语和不变量。
@@ -71,7 +71,7 @@ Untracked 文件先做边界筛选：`.env` / credential 等敏感名字、二�
 
 ### 4. 独立执行两个轴
 
-如果环境支持 subagent，把两个轴并行委派到隔离上下文；否则顺序执行，但分别记笔记，不允许互相改写结论。
+如果环境支持 subagent，把两个轴在同一轮并行委派到隔离上下文，并等待两份报告返回后再聚合；否则顺序执行，但分别记笔记，不允许互相改写结论。
 
 #### Standards 轴
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "会话复盘"
+  short_description: "基于真实编码会话证据，提出可验证的 Agent 环境与流程改进。"
+policy:
+  allow_implicit_invocation: false

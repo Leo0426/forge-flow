@@ -5,7 +5,7 @@ description: >
   rollback plan、手动 QA 和发布后检查。
 ---
 
-# Release
+# 发布管理
 
 Release 用于把“代码完成”推进到“可以交付”。它关注风险、可回退性和发布后确认。
 

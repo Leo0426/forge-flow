@@ -5,7 +5,7 @@ command: true
 disable-model-invocation: true
 ---
 
-# /git-commit
+# Git 提交
 
 从当前工作区生成一个最小且语义清晰的 git commit。
 
@@ -62,7 +62,7 @@ git diff --cached
 - 修改同一调用链。
 - 围绕同一问题。
 
-否则判定为多主题修改，只提交用户指定或最清晰的一组变更，并留下其余改动。
+否则判定为多主题修改。没有 staged 时，只选择用户指定或最清晰的一组；已有 staged 时遵循下方策略，不自行改写用户选择。
 
 ## 类型与 Scope 推断
 
@@ -81,8 +81,9 @@ scope 推断规则：
 
 ## Staged 策略
 
-- staged 视为用户明确选择。
-- 仅使用 staged，除非 `scope` 明确命中其他文件。
+- staged 视为用户明确选择；已有 staged 时保留其精确内容，不按文件重新 `git add`。同一文件未暂存的其他块，即使不冲突，也不属于本次提交。
+- `scope` 可以授权补充特定内容，但不能让范围外的既有 staged 被一并提交。先检查完整 index 是否均属本次意图；无法无损隔离时说明冲突并暂停，不擅自重置用户 index。
+- 没有 staged 时，按已授权范围精确暂存文件或修改块；同一文件混有无关修改时不能整文件暂存。
 
 拒绝条件：
 
@@ -100,13 +101,11 @@ scope 推断规则：
 
 ## 执行
 
-只使用非交互式 git 命令：
+`dry-run` 只报告候选与消息，不暂存、不提交。执行时使用非交互式命令：仅在需要增加已授权内容时精确暂存；已有 staged 的默认分支跳过暂存。
 
-```bash
-git add <selected-files>
-git diff --cached --stat
-git commit -m "<message>"
-```
+提交前检查完整 `git diff --cached`，逐块确认与本次选定范围一致；`--stat` 只作摘要。确认后执行 `git commit -m "<message>"`，不传文件路径，避免路径提交绕过 index。
+
+已有调用授权且范围清楚时直接执行；若发现其他进程改变了 index 或无法保留无关改动，暂停并报告。
 
 不要使用 `git reset --hard`、`git checkout --`、`git clean` 等破坏性命令。
 
