@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 六个命令采用新名称：`zoom-out` → `map-code`、`diagnose-lite` → `diagnose-bugs`、`wayfinder` → `map-decisions`、`personal-skill-builder` → `maintain-forgeflow-skill`、`to-prd` → `to-spec`、`issue-breakdown` → `to-tickets`。更新插件后请使用新名；已有决策地图继续使用 `wayfinder:*` 工单标签。
+- 新增 `implement-spec` 整规格并行集成与 `teach` 跨会话授课。架构评估增加离线 HTML 候选报告，诊断增加人工复现与复测脚本，规格和工单之间传递已约定的公共测试入口。
 - 精简项目文档，移除外部能力对比及映射资料，保留 README 致谢和第三方许可声明。
 
 ## v0.3.0 — 2026-10-12

@@ -25,7 +25,7 @@ _避免使用_：visibility、permission（调用模式不表示文件可见性�
 _避免使用_：package、bundle、extension
 
 **Issue tracker**
-托管仓库 Issue 的工具——GitHub Issues、Linear、本地 `.scratch/` markdown 约定，或类似工具。`issue-breakdown`、`diagnose-lite`、`repo-health` 等 Skill 会读写其中的内容。
+托管仓库 Issue 的工具——GitHub Issues、Linear、本地 `.scratch/` markdown 约定，或类似工具。`to-tickets`、`diagnose-bugs`、`repo-health` 等 Skill 会读写其中的内容。
 _避免使用_：backlog manager、issue host
 
 **Triage role**
@@ -42,7 +42,7 @@ _避免使用_：agent config、agent framework、agent setup
 - 每个 **Skill** 只有一个跨平台一致的 **Invocation mode**
 - 一个 **Plugin** 将多个 **Skill** 打包用于平台分发
 - **Agent Runtime** 配置 **Skill** 在特定仓库中的调用方式
-- `issue-breakdown`、`diagnose-lite` 等 Skill 向 **Issue tracker** 生产或消费 **Issue**
+- `to-tickets`、`diagnose-bugs` 等 Skill 向 **Issue tracker** 生产或消费 **Issue**
 - 一个 **Issue** 在同一时刻只持有一个 **Triage role**
 
 ## 已澄清的歧义

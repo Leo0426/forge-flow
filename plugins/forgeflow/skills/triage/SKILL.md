@@ -55,7 +55,7 @@ description: >
 - "把 #42 移到 ready-for-agent"
 - "有哪些 agent 可以领的活？"
 
-地图和带 `wayfinder:` 类型标签的决策 tickets 由 `forgeflow:wayfinder` 管理，发现队列先排除这些条目。用户点名它们时说明其类型并提示显式使用 Wayfinder，不套用普通实现 issue 的类别要求或 agent brief；本地 `Status:` 字段不改变这一分流。
+地图和带 `wayfinder:` 类型标签的决策 tickets 由 `forgeflow:map-decisions` 管理，发现队列先排除这些条目。用户点名它们时说明其类型并提示显式使用 `forgeflow:map-decisions`，不套用普通实现 issue 的类别要求或 agent brief；本地 `Status:` 字段不改变这一分流。
 
 ## 展示需要关注的内容
 

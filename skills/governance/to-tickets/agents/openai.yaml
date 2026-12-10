@@ -1,0 +1,3 @@
+interface:
+  display_name: "拆分工单"
+  short_description: "把需求规格或计划拆成可独立交付的工单，列明每张工单的依赖和验收条件。"

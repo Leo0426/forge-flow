@@ -24,11 +24,11 @@ disable-model-invocation: true
 适合的输入：
 
 - 已确认的 PRD、设计或执行计划。
-- `forgeflow:issue-breakdown` 生成的 agent-ready 任务。
+- `forgeflow:to-tickets` 生成的 agent-ready 任务。
 - 已完成分诊并带验收标准的 issue。
 - 用户在当前对话中已经明确的有限范围工作。
 
-如果仍存在会改变范围、公共 Interface、数据模型或验收标准的高影响未知，停止实现并交给 `forgeflow:decision-forge`。如果输入只是一个未经验证的想法，先交给 `forgeflow:discovery` 或 `forgeflow:to-prd`。
+如果仍存在会改变范围、公共 Interface、数据模型或验收标准的高影响未知，停止实现并交给 `forgeflow:decision-forge`。如果输入只是一个未经验证的想法，先交给 `forgeflow:discovery` 或 `forgeflow:to-spec`。
 
 ## 使用流程
 
@@ -36,7 +36,9 @@ disable-model-invocation: true
 
 用户传入 ticket 路径、编号或 URL 时，先按仓库 tracker 约定读取正文、验收标准和依赖，并回显标题及稳定引用。对于分诊过的工单，还要读取相关评论中的有效 Agent Brief 与其后的维护者修订，记录具体评论或本地章节引用；原正文只作背景，不能覆盖已确认的 brief。多个 brief 不能简单按时间取最后一条，须核对是否被维护者确认、修订或替代；与当前用户指令或其他来源冲突时先明确本轮范围。没有 brief 但 PRD、任务或当前指令已足够清晰时，不强制补造。
 
-本地编号在多个功能目录中重名、或外部引用存在歧义时，只澄清目标；读取失败时报告缺失输入，不根据编号猜测任务。带 `wayfinder:` 标签的条目属于探路输入，提示用户显式运行 `forgeflow:wayfinder`，不能仅凭 `ready-for-agent` 将决策当成实现工作。
+有父规格时，沿本地 `Parent:` 路径、原生父子关系或正文引用读取对应 PRD／spec，把已约定的公共测试入口和验收条件带入当前票。若工单引用的规格无法读取，指出哪些判断缺少依据。独立工单可直接按自身验收条件执行。
+
+本地编号在多个功能目录中重名、或外部引用存在歧义时，只澄清目标；读取失败时报告缺失输入，不根据编号猜测任务。带 `wayfinder:` 标签的条目属于探路输入，提示用户显式运行 `forgeflow:map-decisions`，不能仅凭 `ready-for-agent` 将决策当成实现工作。
 
 读取实现所依赖的输入、`CONTEXT.md`、相关 ADR、仓库规则和受影响代码。开始修改前记录：
 

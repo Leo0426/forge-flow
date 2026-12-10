@@ -1,0 +1,3 @@
+interface:
+  display_name: "诊断故障"
+  short_description: "用最小复现和回归验证定位代码问题，支持在用户环境中协作复测。"

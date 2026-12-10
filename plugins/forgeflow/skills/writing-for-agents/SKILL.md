@@ -2,14 +2,14 @@
 name: writing-for-agents
 description: >
   创建、审查和精简 Agent 文档的行为与信息架构，包括 AGENTS.md、CLAUDE.md、通用 Skill 内容与元数据
-  和披露式参考。ForgeFlow 源仓库中的 Skill 修改交给 forgeflow:personal-skill-builder 完成交付闭环；本 Skill 提供写作原则。
+  和披露式参考。ForgeFlow 源仓库中的 Skill 修改交给 forgeflow:maintain-forgeflow-skill 完成交付闭环；本 Skill 提供写作原则。
 ---
 
 # 编写 Agent 文档
 
 把 Agent 文档当作可执行 Interface 来设计。目标不是让文字更像说明书，而是让 Agent 在不同任务分支中稳定取得恰好需要的信息，并且知道何时算完成。
 
-如果当前仓库的 `.claude-plugin/plugin.json` 表明它是 ForgeFlow 源仓库，且目标是其中的 canonical Skill，转交 `forgeflow:personal-skill-builder` 负责编辑、注册、重建和验证；由它加载本文件作为写作规则，避免两个 Skill 各自完成一半。
+如果当前仓库的 `.claude-plugin/plugin.json` 表明它是 ForgeFlow 源仓库，且目标是其中的 canonical Skill，转交 `forgeflow:maintain-forgeflow-skill` 负责编辑、注册、重建和验证；由它加载本文件作为写作规则，避免两个 Skill 各自完成一半。
 
 如果目标文件是 Skill，先读取 [SKILL-MECHANICS.md](SKILL-MECHANICS.md)；它补充调用模式、frontmatter 和 router 的专属约束。
 

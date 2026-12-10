@@ -1,3 +1,3 @@
 interface:
   display_name: "架构改进"
-  short_description: "识别架构复杂度，并提出降低认知成本、改善可修改性的重构候选。"
+  short_description: "用前后对照图呈现有证据的重构候选，并为选中的模块比较接口设计。"

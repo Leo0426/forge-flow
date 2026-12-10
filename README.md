@@ -2,7 +2,7 @@
 
 面向个人开发者的 AI 协作软件工程框架。将需求澄清、设计、实现、审查、发布和维护整理成可调用的工作流程，通过 Claude Code 与 Codex 插件分发。
 
-**31 个 Skill · 中文说明与显示名称 · 双平台分发**
+**33 个 Skill · 中文说明与显示名称 · 双平台分发**
 
 [快速开始](#快速开始) · [选择工作流程](#选择工作流程) · [能力索引](#能力索引) · [更新](#更新) · [开发与验证](#开发与验证)
 
@@ -54,11 +54,12 @@ codex plugin list
 
 | 当前情境 | 建议路径 |
 | --- | --- |
-| 想法尚未验证 | `discovery` → `to-prd` → `issue-breakdown` |
+| 想法尚未验证 | `discovery` → `to-spec` → `to-tickets` |
 | 设计存在分歧 | `decision-forge`，按需使用 `research`、`prototype`、`domain-modeling` |
 | 已有明确需求或任务 | `implement` → `coding-with-tdd` → `code-review` |
-| 遇到 bug | `diagnose-lite` → `coding-with-tdd` → `code-review` |
-| 工作超出一次会话 | `wayfinder`；中途使用 `handoff` 交接 |
+| 已有规格和配套工单，要并行交付整份规格 | `implement-spec` 在独立工作树中分票实现，在集成分支统一验证与审查 |
+| 遇到 bug | `diagnose-bugs` → `coding-with-tdd` → `code-review` |
+| 工作超出一次会话 | `map-decisions`；中途使用 `handoff` 交接 |
 | 代码准备交付 | `git-commit` → `pr` → `release` |
 | 发布后维护与改进 | `operate`、`repo-health`、`retro` → `feedback-to-roadmap` |
 
@@ -79,12 +80,13 @@ codex plugin list
 | Skill | 说明 |
 | --- | --- |
 | [`engineering/coding-with-tdd`](skills/engineering/coding-with-tdd/SKILL.md) | 红绿重构循环实现功能或修复 bug，通过公共接口验证行为 |
-| [`engineering/architecture`](skills/engineering/architecture/SKILL.md) | 识别并改进代码库架构复杂度，基于 Deep Module 和分层一致性提出改进候选 |
+| [`engineering/architecture`](skills/engineering/architecture/SKILL.md) | 用前后对照图和调用证据展示重构候选，比较选定模块的接口设计 |
 | [`engineering/code-review`](skills/engineering/code-review/SKILL.md) | 对固定 diff 分别做 Standards 与 Spec 双轴审查，并复核每条 finding |
 | [`engineering/implement`](skills/engineering/implement/SKILL.md) | 从 PRD 或 agent-ready tasks 按依赖推进实现、验证和双轴审查 |
-| [`engineering/zoom-out`](skills/engineering/zoom-out/SKILL.md) | 上升一层抽象，给出当前代码区域的系统地图：相关模块、调用者、依赖方向 |
+| [`engineering/implement-spec`](skills/engineering/implement-spec/SKILL.md) | 将已拆票的整份规格分配到独立工作树，在同一集成分支验证和审查 |
+| [`engineering/map-code`](skills/engineering/map-code/SKILL.md) | 上升一层抽象，给出当前代码区域的系统地图：相关模块、调用者、依赖方向 |
 | [`engineering/git-commit`](skills/engineering/git-commit/SKILL.md) | 从当前变更中提炼最小一致性提交，生成高质量 git commit |
-| [`engineering/pr`](skills/engineering/pr/SKILL.md) | 编写 PR 标题与正文，说明行为变化、验证证据、影响与回滚 |
+| [`engineering/pr`](skills/engineering/pr/SKILL.md) | 编写 GitHub PR 或 GitLab MR 标题与正文，说明行为变化、验证证据、影响与回滚 |
 | [`engineering/research`](skills/engineering/research/SKILL.md) | 委派后台 agent 针对一手来源调研问题，结论沉淀为带引用的 markdown |
 | [`engineering/prototype`](skills/engineering/prototype/SKILL.md) | 构建一次性原型回答设计问题：逻辑用终端状态机，UI 用多变体切换 |
 | [`engineering/wizard`](skills/engineering/wizard/SKILL.md) | 为仅剩人工操作的凭据、第三方配置或一次性切换流程生成安全交互式 Bash 向导 |
@@ -93,12 +95,12 @@ codex plugin list
 
 | Skill | 说明 |
 | --- | --- |
-| [`governance/issue-breakdown`](skills/governance/issue-breakdown/SKILL.md) | 用垂直切片把 PRD 或计划拆成可独立验证的工程任务 |
-| [`governance/diagnose-lite`](skills/governance/diagnose-lite/SKILL.md) | 轻量诊断：最小复现、假设、验证、修复、再验证 |
+| [`governance/to-tickets`](skills/governance/to-tickets/SKILL.md) | 用垂直切片把 PRD 或计划拆成可独立验证的工程任务 |
+| [`governance/diagnose-bugs`](skills/governance/diagnose-bugs/SKILL.md) | 从可重复的故障定位原因并验证修复，支持用户在自己设备上复现和复测 |
 | [`governance/repo-health`](skills/governance/repo-health/SKILL.md) | 检查仓库健康度：ownership、依赖、安全、架构漂移、测试质量 |
 | [`governance/retro`](skills/governance/retro/SKILL.md) | 从真实 Agent 会话提炼导航、质量检查、规范和工具改进 |
 | [`governance/triage`](skills/governance/triage/SKILL.md) | 通过分诊角色状态机推进 issue 和外部 PR：分类、验证、撰写 agent brief |
-| [`governance/wayfinder`](skills/governance/wayfinder/SKILL.md) | 把超出单 session 的大块工作规划成调查型 tickets 地图，逐个解决直到路线清晰 |
+| [`governance/map-decisions`](skills/governance/map-decisions/SKILL.md) | 把超出单 session 的大块工作规划成调查型 tickets 地图，逐个解决直到路线清晰 |
 
 ### operations
 
@@ -112,7 +114,7 @@ codex plugin list
 | Skill | 说明 |
 | --- | --- |
 | [`product/discovery`](skills/product/discovery/SKILL.md) | 在进入 PRD 前验证问题、用户、替代方案和 MVP 成功指标 |
-| [`product/to-prd`](skills/product/to-prd/SKILL.md) | 将想法或对话上下文整理成轻量 PRD |
+| [`product/to-spec`](skills/product/to-spec/SKILL.md) | 将已讨论的需求整理成含验收条件与测试入口的轻量需求规格 |
 | [`product/feedback-to-roadmap`](skills/product/feedback-to-roadmap/SKILL.md) | 将发布后反馈、数据和复盘结论整理成下一轮 roadmap |
 
 ### misc
@@ -121,9 +123,10 @@ codex plugin list
 | --- | --- |
 | [`misc/setup-forgeflow`](skills/misc/setup-forgeflow/SKILL.md) | 首次初始化或升级已有 ForgeFlow 运行时协议，保留仓库定制 |
 | [`misc/writing-for-agents`](skills/misc/writing-for-agents/SKILL.md) | 在非 ForgeFlow 源仓库中设计、审查和精简 Agent 会消费的文档 |
-| [`misc/personal-skill-builder`](skills/misc/personal-skill-builder/SKILL.md) | 在 ForgeFlow 源仓库中创建、编辑、审查、精简、注册并验证双平台 Agent Skills |
+| [`misc/maintain-forgeflow-skill`](skills/misc/maintain-forgeflow-skill/SKILL.md) | 在 ForgeFlow 源仓库中创建、编辑、审查、精简、注册并验证双平台 Agent Skills |
 | [`misc/terse-communication`](skills/misc/terse-communication/SKILL.md) | 中英双语极简沟通模式，压缩冗余，保留技术准确性 |
 | [`misc/handoff`](skills/misc/handoff/SKILL.md) | 把当前对话压缩成交接文档，供下一个 agent 会话接手 |
+| [`misc/teach`](skills/misc/teach/SKILL.md) | 按实际学习目标生成带练习的 HTML 短课，依据学习记录跨会话续学 |
 | [`misc/resolving-merge-conflicts`](skills/misc/resolving-merge-conflicts/SKILL.md) | 基于一手来源解决进行中的 git merge/rebase 冲突 |
 | [`misc/ask-forgeflow`](skills/misc/ask-forgeflow/SKILL.md) | 询问当前情境该用哪个 Skill 或执行路径，ForgeFlow 全部 Skills 之上的路由器 |
 
@@ -137,29 +140,31 @@ $forgeflow:domain-modeling      → 领域建模
 $forgeflow:to-questionnaire     → 生成异步决策问卷
 $forgeflow:coding-with-tdd      → TDD 红绿重构
 $forgeflow:implement            → 按任务依赖实现、验证和审查
+$forgeflow:implement-spec       → 在独立工作树分票实现整份规格，集成审查
 $forgeflow:architecture         → 架构改进
 $forgeflow:code-review          → diff 审查
-$forgeflow:zoom-out             → 系统地图
+$forgeflow:map-code             → 绘制模块、调用者和依赖关系
 $forgeflow:git-commit           → 语义化 commit
 $forgeflow:pr                   → 编写 PR 标题、正文与验证证据
 $forgeflow:retro                → 复盘 Agent 会话并改进协作环境
 $forgeflow:research             → 一手来源调研
 $forgeflow:prototype            → 一次性原型
 $forgeflow:wizard               → 仅剩人工步骤的安全交互向导
-$forgeflow:issue-breakdown      → 任务拆解
-$forgeflow:diagnose-lite        → 问题诊断
+$forgeflow:to-tickets           → 将规格拆成可独立验收的工单
+$forgeflow:diagnose-bugs        → 复现故障、定位根因并验证修复
 $forgeflow:repo-health          → 仓库健康检查
 $forgeflow:triage               → issue/PR 分诊
-$forgeflow:wayfinder            → 大型工作探路
+$forgeflow:map-decisions        → 绘制待决问题与依赖，逐项记录结论
 $forgeflow:release              → 发布管理
 $forgeflow:operate              → 运维管理
 $forgeflow:discovery            → 问题验证
-$forgeflow:to-prd               → 轻量 PRD
+$forgeflow:to-spec              → 编写轻量需求规格
 $forgeflow:feedback-to-roadmap  → 反馈转 roadmap
 $forgeflow:terse-communication  → 极简沟通模式
 $forgeflow:writing-for-agents   → 编写 Agent 消费的文档
-$forgeflow:personal-skill-builder → 创建、维护并验证 ForgeFlow Skill 包
+$forgeflow:maintain-forgeflow-skill → 创建、维护并验证 ForgeFlow Skill 包
 $forgeflow:handoff              → 会话交接文档
+$forgeflow:teach                → 跨会话学习、练习与反馈
 $forgeflow:resolving-merge-conflicts → 解决 merge/rebase 冲突
 $forgeflow:ask-forgeflow        → skill 路由器
 ```

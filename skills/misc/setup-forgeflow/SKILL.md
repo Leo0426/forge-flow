@@ -7,7 +7,7 @@ disable-model-invocation: true
 # 配置 ForgeFlow
 
 搭建 ForgeFlow skills 每仓库配置：
-- **Domain docs** — `CONTEXT.md` 和 ADR 的位置，以及读取它们的规则
+- **Domain docs** — 权威领域词汇表、上下文地图（如有）和 ADR 的位置
 - **Issue tracker** — issues 存放在哪里（默认本地 markdown；也支持显式配置 GitHub / GitLab / 其他系统）
 - **Triage labels** — 六个规范状态 roles，以及 `bug` / `enhancement` 类别使用的字符串
 这是 prompt 驱动的 skill，不是确定性脚本。先探索；首次配置走下方初始化流程，已有配置的协议升级走保留定制的分支。
@@ -19,7 +19,7 @@ disable-model-invocation: true
 
 - `git remote -v` 和 `.git/config` — 是否存在远端仓库，仅作为可选外部 tracker 线索
 - 仓库根目录的 `AGENTS.md` 和 `CLAUDE.md` — 哪些存在？其中是否已有 `## Agent skills` 区块？
-- 仓库根目录的 `CONTEXT.md` 和 `CONTEXT-MAP.md`
+- 仓库配置已指向的词汇表或上下文地图，以及根目录已有的 `CONTEXT.md`、`CONTEXT-MAP.md`、`GLOSSARY.md`、`GLOSSARY-MAP.md`
 - `docs/adr/` 和任何 `src/*/docs/adr/` 目录
 - `docs/agents/` — 这个 skill 之前的输出是否已经存在？
 - `.scratch/` — 说明本地 markdown issue tracker 约定已在使用
@@ -36,7 +36,7 @@ disable-model-invocation: true
 
 **A 部分 — Issue tracker**
 
-> Issue tracker 是此仓库 issues 存放的位置。`forgeflow:issue-breakdown`、`forgeflow:wayfinder` 和 `forgeflow:triage` 依赖它；`forgeflow:to-prd` 可以把 PRD 一并落盘，`forgeflow:diagnose-lite` 本身不发布 issue。只有你明确选择并具备可验证访问方式时，才配置外部 tracker；同时说明普通工单与 Wayfinder 探路分别具备哪些能力。请选择你实际跟踪工作的地方。
+> Issue tracker 是此仓库 issues 存放的位置。`forgeflow:to-tickets`、`forgeflow:map-decisions` 和 `forgeflow:triage` 依赖它；`forgeflow:to-spec` 可以把 PRD 一并落盘，`forgeflow:diagnose-bugs` 本身不发布 issue。只有你明确选择并具备可验证访问方式时，才配置外部 tracker；同时说明普通工单与决策探路分别具备哪些能力。请选择你实际跟踪工作的地方。
 
 默认：建议 **本地 markdown**，即使 `git remote` 指向 GitHub 或 GitLab 也不默认发布到外部系统。仅在用户明确要求时选择外部 tracker：
 
@@ -46,7 +46,7 @@ disable-model-invocation: true
 
 **B 部分 — Triage Labels**
 
-> `forgeflow:issue-breakdown` 和 `forgeflow:triage` 通过状态流转处理 issues。它们需要应用与你实际配置相符的 label 字符串。如果你的仓库已使用不同 label 名称（如 `bug:triage` 而非 `needs-triage`），在这里映射，避免创建重复标签。
+> `forgeflow:to-tickets` 和 `forgeflow:triage` 通过状态流转处理 issues。它们需要应用与你实际配置相符的 label 字符串。如果你的仓库已使用不同 label 名称（如 `bug:triage` 而非 `needs-triage`），在这里映射，避免创建重复标签。
 
 六个规范状态 roles：
 - `needs-triage` — 维护者需要评估
@@ -56,15 +56,15 @@ disable-model-invocation: true
 - `wontfix` — 不会处理
 - `resolved` — 正常处理完毕
 
-另收集两个类别映射：`bug` 和 `enhancement`。默认值均等于名称。询问用户是否需要覆盖八个映射；如果没有既有 label，默认值即可。外部 tracker 的 Wayfinder 还使用独立的五个类型标签（见下方外部协议），不把它们混成额外的 triage 状态；在配置草稿中一并展示。
+另收集两个类别映射：`bug` 和 `enhancement`。默认值均等于名称。询问用户是否需要覆盖八个映射；如果没有既有 label，默认值即可。外部 tracker 的决策探路还使用独立的五个类型标签（见下方外部协议），不把它们混成额外的 triage 状态；在配置草稿中一并展示。
 
 **C 部分 — Domain docs**
 
-> `forgeflow:architecture`、`forgeflow:diagnose-lite` 和 `forgeflow:coding-with-tdd` 会读取 `CONTEXT.md` 学习项目领域语言，读取 `docs/adr/` 了解过往架构决策。它们需要知道是单一上下文还是多上下文，才能看对位置。
+> 工程 Skill 需要知道当前任务采用哪套领域词汇，以及哪些 ADR 对该区域有效。先复用仓库已有的权威路径；同时存在多份候选文档且现有指令未说明分工时，请维护者指出每个上下文的权威来源。
 
 确认布局：
-- **单一上下文** — 仓库根目录有一个 `CONTEXT.md` + `docs/adr/`，大多数仓库是这样
-- **多上下文** — 根目录的 `CONTEXT-MAP.md` 指向每个上下文各自的 `CONTEXT.md`（通常是 monorepo）
+- **单一上下文** — 多个包共用同一领域语言时也适用。新配置默认 `CONTEXT.md` 和 `docs/adr/`；已维护 `GLOSSARY.md` 或其他指定词汇表的仓库沿用原文件。
+- **多个限界上下文** — 各自维护不同模型或词义（例如“客户”在销售与结算中含义不同）时，确认地图及各词汇表路径。新配置默认 `CONTEXT-MAP.md`，已有 `GLOSSARY-MAP.md` 则沿用其实际链接。包数和目录层数不足以确定此选择。
 
 完成条件：tracker 类型及可验证访问方式、六个状态和两个类别映射、domain docs 布局都已由用户逐项确认；没有用 remote URL 推断用户选择。
 
@@ -104,9 +104,9 @@ disable-model-invocation: true
 
 外部操作验证应覆盖结构化工单读取（含标题、正文、labels 和所需评论）、分页查询、实际父子关系及 blocking 能力；启用外部 PR 分诊时确认返回数据确实包含用于判别作者关系的字段。使用当前已安装 CLI 的帮助和只读结果核对参数，不把其他 tracker 的选项或不可用字段照搬进配置。未授权的写入不为验证而试发。
 
-完成条件：选定的 Agent 指令文件只有一个最新 `## Agent skills` 区块，三个 `docs/agents/*.md` 文件均存在且与确认内容一致，八个 label 映射完整；外部普通工单与 Wayfinder 能力分别核验，启用探路所需的五个类型标签及会话/依赖/恢复协议已检查，缺失项明确记录 blocker。
+完成条件：选定的 Agent 指令文件只有一个最新 `## Agent skills` 区块，三个 `docs/agents/*.md` 文件均存在且与确认内容一致，八个 label 映射完整；外部普通工单与决策探路能力分别核验，启用探路所需的五个类型标签及会话/依赖/恢复协议已检查，缺失项明确记录 blocker。
 
 ### 5. 完成
-告诉用户初始化完成，列出已更新的 Agent 指令文件，并说明哪些 ForgeFlow skills 现在会读取这些文件。外部 tracker 只有在已声明的能力均完成核验、一次只读查询实际成功且所需标签存在时才能标记为完整可用。普通工单可用而 Wayfinder 缺协议时，明确报告“普通工单已配置；探路待配置”，列出差距，不把只读成功视为所有流程可用；只能读不能写时明确标为只读，保留写入 blocker；否则明确保留的认证或访问 blocker。提示他们之后可以直接编辑 `docs/agents/*.md`；插件更新后可重新运行此 skill 升级既有协议；切换 issue tracker、增加另一种 harness 或重头开始也使用此入口。
+告诉用户初始化完成，列出已更新的 Agent 指令文件，并说明哪些 ForgeFlow skills 现在会读取这些文件。外部 tracker 只有在已声明的能力均完成核验、一次只读查询实际成功且所需标签存在时才能标记为完整可用。普通工单可用而决策探路缺协议时，明确报告“普通工单已配置；探路待配置”，列出差距，不把只读成功视为所有流程可用；只能读不能写时明确标为只读，保留写入 blocker；否则明确保留的认证或访问 blocker。提示他们之后可以直接编辑 `docs/agents/*.md`；插件更新后可重新运行此 skill 升级既有协议；切换 issue tracker、增加另一种 harness 或重头开始也使用此入口。
 
 完成条件：本地 tracker 的目标路径已经验证可解析，或外部 tracker 的只读查询已成功；未验证项明确标为 blocker，没有被汇报为初始化成功。

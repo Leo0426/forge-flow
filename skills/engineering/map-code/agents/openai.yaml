@@ -1,0 +1,5 @@
+interface:
+  display_name: "绘制代码关系图"
+  short_description: "绘制代码区域的模块、调用者、依赖方向和系统边界地图。"
+policy:
+  allow_implicit_invocation: false

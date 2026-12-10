@@ -1,0 +1,3 @@
+interface:
+  display_name: "维护 ForgeFlow 技能"
+  short_description: "在 ForgeFlow 源仓库中创建、编辑、注册并验证完整的 Agent Skill。"

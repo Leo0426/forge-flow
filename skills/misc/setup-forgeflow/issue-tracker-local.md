@@ -25,11 +25,13 @@
 
 ## 实现任务生命周期
 
-由 `forgeflow:implement` 维护：领取前回读状态、依赖及 `Assignee:`，只认领无人占用的 ready 任务，或继续本轮已拥有的任务；认领写入后回读，并发领取需要可靠互斥机制。整票验收、适用验证及审查通过后，在 `## 评论` 追加证据，把 `Status:` 更新为 `resolved` 的实际映射，释放本轮认领并回读，随后查询后继 frontier。Partial / blocked 保留未完成状态并记录恢复入口；会话退出只释放本轮且已停止工作的认领，不改他人的字段。具体执行门禁以 Implement 为准。
+领取前回读状态、依赖及 `Assignee:`，只认领无人占用的 ready 任务，或继续本轮已拥有的任务；认领写入后回读，并发领取需要可靠互斥机制。整票验收、适用验证及审查通过后，在 `## 评论` 追加证据，把 `Status:` 更新为 `resolved` 的实际映射，释放本轮认领并回读，随后查询后继 frontier。Partial / blocked 保留未完成状态并记录恢复入口；会话退出只释放本轮且已停止工作的认领，不改他人的字段。
+
+`forgeflow:implement` 就地交付任务。`forgeflow:implement-spec` 跨工作树集成已拆票的规格时，由协调者维护原工作树中的同一份 tracker，为 worker 提供可读的规格、工单及验收指针。子工作树可能没有被忽略的 `.scratch/`。以集成分支上的验收和审查为完结依据，在原票记录集成提交并核实状态后再解锁后继。
 
 ## Wayfinding operations
 
-`forgeflow:wayfinder` 的地图和 tickets 在本地 tracker 下的物理形态：
+`forgeflow:map-decisions` 的地图和 tickets 在本地 tracker 下的物理形态：
 
 - **地图**：`.scratch/<effort-slug>/MAP.md`，顶部标注 `Labels: wayfinder:map`。正文即地图正文（Destination / Notes / Decisions so far / Not yet specified / Out of scope）。
 - **子 ticket**：`.scratch/<effort-slug>/issues/<NN>-<slug>.md`，使用稳定且未占用的编号。顶部标注 `Parent: ../MAP.md`、`Labels: wayfinder:<type>`（`research` / `prototype` / `grilling` / `task` 之一）和 `Status:` 行。`Status:` 沿用六个状态的实际映射，仅承载生命周期及参与方式；类型由 `Labels:` 决定。

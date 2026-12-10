@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-以下版权与许可声明适用于项目中包含的第三方改编内容。
+以下版权与许可声明适用于项目中包含的第三方改编内容。整规格并行实现、跨会话教学、架构候选报告和人工复现流程参考了 [Matt Pocock 的 skills 源码（9169c92）](https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e)。
 
 ```text
 MIT License

@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 ### 1. 固定证据范围
 
-先实际加载 `forgeflow:writing-for-agents`，让导航 pointer、按需披露和 pruning 原则贯穿整个复盘。
+评估或修改供 Agent 读取的指令文件时，加载 `forgeflow:writing-for-agents`，用其中的导航、按需披露和删减原则检查这些文件。面向维护者的复盘报告用完整句说明现场证据、影响和建议。
 
 用户未指定时回顾当前会话；指定历史会话时只读取相关记录及其引用的产物。记录目标、实际结果、用户纠正、重复探索、失败命令和最终验证。日志不可访问时报告缺失，不把猜测写成会话事实；日志和示例先脱敏。
 
@@ -38,7 +38,7 @@ disable-model-invocation: true
 
 先交付会导致错误或重复返工的候选，再列效率改进；说明成本和适用范围。没有可操作候选时直接报告，并列出证据限制。
 
-复盘请求默认产出建议。用户同时要求落实时，在授权范围内修改本仓库并验证；用户级配置和外部系统只有明确在任务范围内才修改。涉及 ForgeFlow canonical Skills 时由 `forgeflow:personal-skill-builder` 同步注册及发行物。
+复盘请求默认产出建议。用户同时要求落实时，在授权范围内修改本仓库并验证；用户级配置和外部系统只有明确在任务范围内才修改。涉及 ForgeFlow canonical Skills 时由 `forgeflow:maintain-forgeflow-skill` 同步注册及发行物。
 
 完成条件：用户能根据证据选出下一步；已经落实的改动与仅提出的候选清楚区分，实际检查有结果。
 

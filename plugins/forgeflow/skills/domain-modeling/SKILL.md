@@ -11,6 +11,8 @@ description: >
 
 ## 文件结构
 
+先按仓库 Agent 指令中的 Domain docs 定位术语表、上下文地图和 ADR。下文用 ForgeFlow 的默认名称 `CONTEXT.md` 和 `CONTEXT-MAP.md` 指代这些文件。已有项目若以 `GLOSSARY.md` 或 `GLOSSARY-MAP.md` 为权威，在原位置读写；两个命名系列并存且归属不清时，先核实当前上下文的权威来源。
+
 大多数仓库只有单一上下文：
 
 ```

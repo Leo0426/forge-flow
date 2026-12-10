@@ -1,0 +1,5 @@
+interface:
+  display_name: "集成整份规格"
+  short_description: "按工单依赖调度独立工作树，将整份规格集成到同一分支并完成整体验证与审查。"
+policy:
+  allow_implicit_invocation: false

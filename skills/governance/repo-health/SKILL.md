@@ -77,7 +77,7 @@ Repo Health 用于轻量治理代码仓库，帮助维护者和管理者知道�
 - 决策冲突 -> `forgeflow:decision-forge`。
 - 运行风险 -> `forgeflow:operate`。
 - 发布风险 -> `forgeflow:release`。
-- 任务拆解 -> `forgeflow:issue-breakdown`。
+- 任务拆解 -> `forgeflow:to-tickets`。
 
 ## 禁止行为
 

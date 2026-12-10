@@ -1,0 +1,5 @@
+interface:
+  display_name: "跨会话授课"
+  short_description: "围绕一个学习目标生成有依据的交互短课，并根据练习记录安排后续课程。"
+policy:
+  allow_implicit_invocation: false

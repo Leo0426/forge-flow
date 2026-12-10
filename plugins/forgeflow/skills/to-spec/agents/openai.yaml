@@ -1,0 +1,3 @@
+interface:
+  display_name: "编写需求规格"
+  short_description: "将想法和粗略需求整理成含验收条件和测试入口、可供拆票实现的轻量需求规格。"

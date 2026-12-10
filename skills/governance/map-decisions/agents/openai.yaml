@@ -1,0 +1,5 @@
+interface:
+  display_name: "绘制决策地图"
+  short_description: "将大型模糊任务拆成共享的调查工单地图，逐步澄清决策和依赖关系。"
+policy:
+  allow_implicit_invocation: false

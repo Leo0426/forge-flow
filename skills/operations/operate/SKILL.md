@@ -46,12 +46,12 @@ Operate 用于回答：系统上线后如何被观察、维护和改进。
 
 - 记录影响范围和开始时间。
 - 先恢复或缓解。
-- 使用 `forgeflow:diagnose-lite` 查根因。
+- 使用 `forgeflow:diagnose-bugs` 查根因。
 - 修复后记录复盘和回归测试。
 
 ### 4. 维护和交接
 
-- 稳定性问题 -> `forgeflow:diagnose-lite`。
+- 稳定性问题 -> `forgeflow:diagnose-bugs`。
 - 用户反馈 -> `forgeflow:feedback-to-roadmap`。
 - 架构性运行摩擦 -> `forgeflow:architecture`。
 - 仓库治理问题 -> `forgeflow:repo-health`。
