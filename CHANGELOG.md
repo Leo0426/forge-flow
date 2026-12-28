@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `to-tickets` 支持实施中途调整验收与依赖，`implement` 与 `implement-spec` 可按确认后的规格恢复受影响的工作。
+- 新增 `review-spec`，在开工前核对规格与工单的双向覆盖。
+- `to-spec` 和 `release` 衔接存量行为变更与发布后的规格同步。`code-review` 支持逐条核实和处理已有评审意见。
+
 ## v0.4.0 — 2026-12-10
 
 - 六个命令采用新名称：`zoom-out` → `map-code`、`diagnose-lite` → `diagnose-bugs`、`wayfinder` → `map-decisions`、`personal-skill-builder` → `maintain-forgeflow-skill`、`to-prd` → `to-spec`、`issue-breakdown` → `to-tickets`。更新插件后请使用新名；已有决策地图继续使用 `wayfinder:*` 工单标签。

@@ -6,7 +6,7 @@
 
 - [`architecture/`](architecture/SKILL.md) 用离线 HTML 报告呈现重构候选、调用证据和取舍，按需比较选定模块的接口。
 - [`map-code/`](map-code/SKILL.md)：上升一层抽象，给出当前代码区域的系统地图：相关模块、调用者、依赖方向，使用项目领域词汇。
-- [`code-review/`](code-review/SKILL.md)：固定 diff 后分别做 Standards 与 Spec 双轴审查，并由主审查者复核每条 finding。
+- [`code-review/`](code-review/SKILL.md)：审查固定 diff 的 Standards 与 Spec 两轴，或按当前版本核实收到的审查意见并逐条处理。
 - [`coding-with-tdd/`](coding-with-tdd/SKILL.md)：使用测试驱动开发的红绿重构循环实现功能或修复 bug，用 tracer bullet 垂直切片推进 MVP。
 - [`implement/`](implement/SKILL.md)：从 PRD、任务清单或 agent-ready issue 按依赖推进 vertical slices、持续验证并完成双轴审查。
 - [`implement-spec/`](implement-spec/SKILL.md) 将已拆票规格分配到独立工作树，并在集成分支逐票合入、验证和审查。

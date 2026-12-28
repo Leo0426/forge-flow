@@ -22,7 +22,7 @@ description: 询问当前情境该用哪个 Skill 或执行路径。ForgeFlow �
 大多数工作走的路。你有一个想法，想把它做出来。
 
 1. **`forgeflow:discovery`** — 先判断值不值得做：验证问题、用户、替代方案和 MVP 成功指标。0-1 的价值判断从这里开始；已经确认要做的存量需求可以跳过。
-2. **`forgeflow:to-spec`** — 把想法或对话上下文整理成轻量 PRD。
+2. **`forgeflow:to-spec`** — 把想法或对话上下文整理成轻量 PRD。变更已有功能时，对照当前行为记录差异和兼容条件。
 3. **`forgeflow:decision-forge`** — 收敛设计与工程决策：问题界定、方案比较、场景压力测试、决策固化。
    **分支——答案掌握在另一位知情人手里吗？** 推荐 `forgeflow:to-questionnaire` 生成一份异步问卷；答案返回后再继续当前决策，不让 Agent 猜测外部事实。
    **分支——每个问题都能在对话里敲定吗？** 如果某个问题需要可运行的答案（状态模型、业务逻辑、必须亲眼看的 UI），绕道原型，两个方向都用 `forgeflow:handoff` 搭桥：
@@ -32,6 +32,7 @@ description: 询问当前情境该用哪个 Skill 或执行路径。ForgeFlow �
 4. **分支——这是多 session 的构建吗？**
    - **是** → **`forgeflow:to-tickets`** 把工作拆成可独立验证的任务。要逐票交付，在新会话显式运行 **`forgeflow:implement`**。若已有规格和配套工单，且希望在独立工作树并行、将整份规格集成到一条分支，推荐 **`forgeflow:implement-spec`**。
    - **否** → 把当前已确认范围直接交给 **`forgeflow:implement`**。
+   - 已有规格和工单，想知道有没有漏拆或冲突时，推荐 **`forgeflow:review-spec`**，得到只读的覆盖报告。
 5. **`forgeflow:implement`** — 编排 `forgeflow:coding-with-tdd` 的 vertical slices、持续验证和 `forgeflow:code-review` 的 Standards / Spec 双轴审查。
 6. **`forgeflow:git-commit`** — 用户明确要求后，提炼最小一致性提交。需要准备 PR 时，使用 **`forgeflow:pr`** 编写最终行为、验证证据与影响说明；创建或更新 PR 仍以当前授权为准。
 7. **`forgeflow:release`** — 发布前验收、版本说明、rollback plan、发布后检查。
@@ -46,7 +47,11 @@ description: 询问当前情境该用哪个 Skill 或执行路径。ForgeFlow �
 
 一种会产生工作、然后并入主路径的起点情境。
 
+- **实施中途改需求，需要重排在途工作** → **`forgeflow:to-tickets`**。带上旧规格、新决定或提议及已开工的任务，评估哪些旧验收仍有效、哪些后继要改依赖，以及接下来可以领哪张票。
+
 - **Issue 和请求堆积** → **`forgeflow:triage`**。通过分诊角色状态机移动 issues，产出 agent 可直接执行的 brief，之后由 `forgeflow:implement` 领取。分诊只针对**不是你创建的** issue——bug 报告、外来功能请求、任何原始到达的东西。`forgeflow:to-tickets` 产出的任务已经是 agent-ready，**不要再分诊**。
+
+- **收到 PR / MR 审查意见** → **`forgeflow:code-review`**。带上评论或线程链接，逐条核对当前代码并得到处理结论。
 
 - **东西坏了** → **`forgeflow:diagnose-bugs`**。最小复现、假设、验证、修复、再验证。修复涉及公共 Interface 或长期决策时交给 `forgeflow:decision-forge`；复盘发现缺少锁住 bug 的接缝时交给 `forgeflow:architecture`。
 

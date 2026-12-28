@@ -1,3 +1,3 @@
 interface:
   display_name: "发布管理"
-  short_description: "管理发布前验收、兼容性检查、回滚方案、发布材料和发布后验证。"
+  short_description: "管理发布验收、兼容性检查、回滚和发布后验证，并按生效范围同步现有规格。"

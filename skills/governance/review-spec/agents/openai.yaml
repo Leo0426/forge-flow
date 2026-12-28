@@ -1,0 +1,3 @@
+interface:
+  display_name: "核对规格与工单"
+  short_description: "在开工前核对规格、计划和工单的验收覆盖，指出矛盾、遗漏及受影响的任务。"

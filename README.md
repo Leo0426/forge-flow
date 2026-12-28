@@ -2,7 +2,7 @@
 
 面向个人开发者的 AI 协作软件工程框架。将需求澄清、设计、实现、审查、发布和维护整理成可调用的工作流程，通过 Claude Code 与 Codex 插件分发。
 
-**33 个 Skill · 中文说明与显示名称 · 双平台分发**
+**34 个 Skill · 中文说明与显示名称 · 双平台分发**
 
 [快速开始](#快速开始) · [选择工作流程](#选择工作流程) · [能力索引](#能力索引) · [更新](#更新) · [开发与验证](#开发与验证)
 
@@ -57,8 +57,11 @@ codex plugin list
 | 想法尚未验证 | `discovery` → `to-spec` → `to-tickets` |
 | 设计存在分歧 | `decision-forge`，按需使用 `research`、`prototype`、`domain-modeling` |
 | 已有明确需求或任务 | `implement` → `coding-with-tdd` → `code-review` |
+| 已有规格和工单，想知道能否开工 | `review-spec` 逐项核对验收覆盖、矛盾和依赖 |
 | 已有规格和配套工单，要并行交付整份规格 | `implement-spec` 在独立工作树中分票实现，在集成分支统一验证与审查 |
+| 工单已经开做，需求或约束有变化 | `to-tickets` 评估哪些验收需要重做，调整受影响的工单和依赖后恢复实施 |
 | 遇到 bug | `diagnose-bugs` → `coding-with-tdd` → `code-review` |
+| 收到 PR 或 MR 评审意见 | 将评论交给 `code-review`，核对当前版本并逐条处理 |
 | 工作超出一次会话 | `map-decisions`；中途使用 `handoff` 交接 |
 | 代码准备交付 | `git-commit` → `pr` → `release` |
 | 发布后维护与改进 | `operate`、`repo-health`、`retro` → `feedback-to-roadmap` |
@@ -81,7 +84,7 @@ codex plugin list
 | --- | --- |
 | [`engineering/coding-with-tdd`](skills/engineering/coding-with-tdd/SKILL.md) | 红绿重构循环实现功能或修复 bug，通过公共接口验证行为 |
 | [`engineering/architecture`](skills/engineering/architecture/SKILL.md) | 用前后对照图和调用证据展示重构候选，比较选定模块的接口设计 |
-| [`engineering/code-review`](skills/engineering/code-review/SKILL.md) | 对固定 diff 分别做 Standards 与 Spec 双轴审查，并复核每条 finding |
+| [`engineering/code-review`](skills/engineering/code-review/SKILL.md) | 审查固定 diff 的质量与需求符合度，或核实收到的评审意见并逐条处理 |
 | [`engineering/implement`](skills/engineering/implement/SKILL.md) | 从 PRD 或 agent-ready tasks 按依赖推进实现、验证和双轴审查 |
 | [`engineering/implement-spec`](skills/engineering/implement-spec/SKILL.md) | 将已拆票的整份规格分配到独立工作树，在同一集成分支验证和审查 |
 | [`engineering/map-code`](skills/engineering/map-code/SKILL.md) | 上升一层抽象，给出当前代码区域的系统地图：相关模块、调用者、依赖方向 |
@@ -95,10 +98,11 @@ codex plugin list
 
 | Skill | 说明 |
 | --- | --- |
-| [`governance/to-tickets`](skills/governance/to-tickets/SKILL.md) | 用垂直切片把 PRD 或计划拆成可独立验证的工程任务 |
+| [`governance/to-tickets`](skills/governance/to-tickets/SKILL.md) | 将规格拆成可独立验证的工单，实施中范围变化时重排受影响的工作 |
 | [`governance/diagnose-bugs`](skills/governance/diagnose-bugs/SKILL.md) | 从可重复的故障定位原因并验证修复，支持用户在自己设备上复现和复测 |
 | [`governance/repo-health`](skills/governance/repo-health/SKILL.md) | 检查仓库健康度：ownership、依赖、安全、架构漂移、测试质量 |
 | [`governance/retro`](skills/governance/retro/SKILL.md) | 从真实 Agent 会话提炼导航、质量检查、规范和工具改进 |
+| [`governance/review-spec`](skills/governance/review-spec/SKILL.md) | 开工前核对规格、计划、工单的双向覆盖与冲突，列出可开工范围 |
 | [`governance/triage`](skills/governance/triage/SKILL.md) | 通过分诊角色状态机推进 issue 和外部 PR：分类、验证、撰写 agent brief |
 | [`governance/map-decisions`](skills/governance/map-decisions/SKILL.md) | 把超出单 session 的大块工作规划成调查型 tickets 地图，逐个解决直到路线清晰 |
 
@@ -106,7 +110,7 @@ codex plugin list
 
 | Skill | 说明 |
 | --- | --- |
-| [`operations/release`](skills/operations/release/SKILL.md) | 管理发布生命周期：发布前验收、版本说明、rollback plan、发布后检查 |
+| [`operations/release`](skills/operations/release/SKILL.md) | 发布前验收、版本说明、回滚计划及发布后验证，按实发行为同步已有规格 |
 | [`operations/operate`](skills/operations/operate/SKILL.md) | 管理运行维护生命周期：observability、runbook、incident intake、维护节奏 |
 
 ### product
@@ -114,7 +118,7 @@ codex plugin list
 | Skill | 说明 |
 | --- | --- |
 | [`product/discovery`](skills/product/discovery/SKILL.md) | 在进入 PRD 前验证问题、用户、替代方案和 MVP 成功指标 |
-| [`product/to-spec`](skills/product/to-spec/SKILL.md) | 将已讨论的需求整理成含验收条件与测试入口的轻量需求规格 |
+| [`product/to-spec`](skills/product/to-spec/SKILL.md) | 整理含验收条件与测试入口的轻量规格，标明对已有行为的增改删 |
 | [`product/feedback-to-roadmap`](skills/product/feedback-to-roadmap/SKILL.md) | 将发布后反馈、数据和复盘结论整理成下一轮 roadmap |
 
 ### misc
@@ -142,7 +146,7 @@ $forgeflow:coding-with-tdd      → TDD 红绿重构
 $forgeflow:implement            → 按任务依赖实现、验证和审查
 $forgeflow:implement-spec       → 在独立工作树分票实现整份规格，集成审查
 $forgeflow:architecture         → 架构改进
-$forgeflow:code-review          → diff 审查
+$forgeflow:code-review          → 审查 diff 或处理已有评审意见
 $forgeflow:map-code             → 绘制模块、调用者和依赖关系
 $forgeflow:git-commit           → 语义化 commit
 $forgeflow:pr                   → 编写 PR 标题、正文与验证证据
@@ -151,6 +155,7 @@ $forgeflow:research             → 一手来源调研
 $forgeflow:prototype            → 一次性原型
 $forgeflow:wizard               → 仅剩人工步骤的安全交互向导
 $forgeflow:to-tickets           → 将规格拆成可独立验收的工单
+$forgeflow:review-spec          → 开工前核对规格与工单覆盖
 $forgeflow:diagnose-bugs        → 复现故障、定位根因并验证修复
 $forgeflow:repo-health          → 仓库健康检查
 $forgeflow:triage               → issue/PR 分诊

@@ -2,14 +2,16 @@
 name: code-review
 description: >
   对工作区、分支或指定 fixed point 之后的 diff 做双轴审查：Standards 检查正确性、仓库规则与结构质量，
-  Spec 检查需求遗漏、错误实现和范围蔓延。适用于 PR、分支、WIP 变更或“review since X”。
+  Spec 检查需求遗漏、错误实现和范围蔓延。收到已有评审意见时，逐条核实其适用性并按当前任务处理。
 ---
 
 # 代码审查
 
-审查变更本身，而不是泛泛评价整个代码库。Standards 与 Spec 是两个独立 Interface：一个回答“代码是否合格”，另一个回答“是否做对了用户要的事”；任何一轴都不能替另一轴背书。
+用户贴出评审意见或指定 PR / MR 讨论，要求判断、回复或修正时，走[处理评审意见](REVIEW-FEEDBACK.md)。用户要求审查整个 diff 时，走下方双轴流程。若两项都需要，先处理指定意见，再在最终版本上执行完整审查。
 
-和 `forgeflow:architecture` 的边界：它做全局架构分析；这个 skill 只审选定 diff。全局问题只有在当前变更新引入或明显放大时才报告。
+Standards 与 Spec 是两个独立 Interface：一个回答“代码是否合格”，另一个回答“是否做对了用户要的事”；任何一轴都不能替另一轴背书。
+
+全局架构分析由 `forgeflow:architecture` 承担。审查选定 diff 时，只报告该变更新引入或明显放大的架构问题。
 
 ## 核心原则
 
